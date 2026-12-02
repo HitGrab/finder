@@ -9,6 +9,7 @@ import {
     HydratedFilterRuleDefinition,
     RuleEffect,
     FilterOption,
+    FilterRuleDefinition,
 } from "./rule-types";
 
 export interface FinderConstructorOptions<FItem, FContext = any> {
@@ -131,4 +132,11 @@ export interface PaginationMixinInterface {
 export interface SearchRuleSuggestion {
     rule: HydratedFilterRuleDefinition;
     optionMatches?: FilterOption[];
+}
+
+export interface RuleDictionary<FItem, FContext = any> {
+    search?: SearchRuleDefinition<FItem, FContext> | Record<string, SearchRuleDefinition<FItem, FContext>>;
+    filter?: Record<string, FilterRuleDefinition<FItem, any, FContext>>;
+    sortBy?: Record<string, SortByRuleDefinition<FItem, FContext>>;
+    groupBy?: Record<string, GroupByRuleDefinition<FItem, FContext>>;
 }

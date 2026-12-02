@@ -12,7 +12,12 @@ export interface FinderProps<FItem, FContext> extends FinderConstructorOptions<F
     controllerRef?: RefObject<FinderCore<FItem, FContext> | null>;
 }
 
-export interface FinderContentProps<FItem = any, FContext = any> {
+/**
+ * @deprecated Use FinderOutletProps.
+ */
+export type FinderContentProps<FItem = any, FContext = any> = FinderOutletProps<FItem, FContext>;
+
+export interface FinderOutletProps<FItem = any, FContext = any> {
     empty: {
         pagination: PaginationMixinInterface;
         context: FContext;

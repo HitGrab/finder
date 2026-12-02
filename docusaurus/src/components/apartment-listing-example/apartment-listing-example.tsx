@@ -1,4 +1,4 @@
-import { Finder, FinderContentProps, useFinder } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, useFinder } from "@hitgrab/finder";
 
 import { useState, useCallback } from "react";
 import { ruleset } from "./apartment-listing-ruleset";
@@ -33,7 +33,7 @@ export function ApartmentListingExample() {
                     </div>
                     <div className="col col--9">
                         <div className="listingContainer">
-                            <Finder.Content
+                            <Finder.Outlet
                                 // Displayed while Finder's isLoading property is true.
                                 loading={"Loading..."}
                                 // Finder received an empty items array.
@@ -51,7 +51,7 @@ export function ApartmentListingExample() {
     );
 }
 
-function ItemListing({ items }: FinderContentProps<ApartmentListing>["items"]) {
+function ItemListing({ items }: FinderOutletProps<ApartmentListing>["items"]) {
     return items.map((listing) => {
         return (
             <div className="listing" key={listing.id}>

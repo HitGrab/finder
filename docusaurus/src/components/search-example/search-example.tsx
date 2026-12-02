@@ -1,4 +1,4 @@
-import { Finder, FinderContentProps, searchRule } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, searchRule } from "@hitgrab/finder";
 import { generateItems } from "./search-example-data";
 import { Shoe } from "./search-example-types";
 import { SearchExampleInput } from "./search-example-controls";
@@ -20,7 +20,7 @@ export function SearchExample() {
                 <SearchExampleInput />
                 <div className="scrollable">
                     <div className="scrollable__content">
-                        <Finder.Content items={SearchExampleItems} noMatches="No matches found" />
+                        <Finder.Outlet items={SearchExampleItems} noMatches="No matches found" />
                     </div>
                 </div>
             </div>
@@ -28,7 +28,7 @@ export function SearchExample() {
     );
 }
 
-function SearchExampleItems({ items }: FinderContentProps<Shoe>["items"]) {
+function SearchExampleItems({ items }: FinderOutletProps<Shoe>["items"]) {
     return (
         <div className="assetTable assetTable--compact">
             {items.map((item) => {

@@ -6,12 +6,13 @@ interface FinderContentContainerProps<FItem, FContext> {
     loading?: ElementType<FinderContentProps<FItem, FContext>["loading"]> | ReactElement<FinderContentProps<FItem, FContext>["loading"]> | Iterable<ReactNode>;
     empty?: ElementType<FinderContentProps<FItem, FContext>["empty"]> | ReactElement<FinderContentProps<FItem, FContext>["empty"]> | Iterable<ReactNode>;
     noMatches?:
-        | ElementType<FinderContentProps<FItem, FContext>["noMatches"]>
-        | ReactElement<FinderContentProps<FItem, FContext>["noMatches"]>
-        | Iterable<ReactNode>;
+        ElementType<FinderContentProps<FItem, FContext>["noMatches"]> | ReactElement<FinderContentProps<FItem, FContext>["noMatches"]> | Iterable<ReactNode>;
     items?: ElementType<FinderContentProps<FItem, FContext>["items"]> | ReactElement<FinderContentProps<FItem, FContext>["items"]> | Iterable<ReactNode>;
     groups?: ElementType<FinderContentProps<FItem, FContext>["groups"]> | ReactElement<FinderContentProps<FItem, FContext>["groups"]> | Iterable<ReactNode>;
 }
+/**
+ * @deprecated Use Finder.Outlet instead.
+ */
 function FinderContent<FItem = any, FContext = any>(props: FinderContentContainerProps<FItem, FContext>) {
     const finder = useFinder();
     if (Object.values(props).length === 0) {

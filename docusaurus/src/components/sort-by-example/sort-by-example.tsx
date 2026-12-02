@@ -1,6 +1,6 @@
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import { faker } from "@faker-js/faker";
-import { Finder, FinderContentProps, finderRuleset, sortByRule, useFinder } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, finderRuleset, sortByRule, useFinder } from "@hitgrab/finder";
 import { capitalize, random } from "lodash";
 
 function createFruit(): Fruit {
@@ -48,7 +48,7 @@ function SortByExample() {
                 </div>
                 <div className="card__image scrollable">
                     <div className="scrollable__content">
-                        <Finder.Content items={FilterItems} noMatches="No matches found" />
+                        <Finder.Outlet items={FilterItems} noMatches="No matches found" />
                     </div>
                 </div>
                 <div className="card__footer">
@@ -59,7 +59,7 @@ function SortByExample() {
     );
 }
 
-function FilterItems({ items }: FinderContentProps<Fruit>["items"]) {
+function FilterItems({ items }: FinderOutletProps<Fruit>["items"]) {
     const { withBaseUrl } = useBaseUrlUtils();
     return (
         <div className="assetTable">

@@ -1,6 +1,6 @@
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import { faker } from "@faker-js/faker";
-import { Finder, FinderContentProps, finderRuleset, groupByRule, sortByRule, useFinder } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, finderRuleset, groupByRule, sortByRule, useFinder } from "@hitgrab/finder";
 import { capitalize, random } from "lodash";
 
 function createVehicle(): Vehicle {
@@ -72,7 +72,7 @@ function GroupByExample() {
                 </div>
                 <div className="scrollable">
                     <div className="scrollable__content">
-                        <Finder.Content groups={GroupedItems} />
+                        <Finder.Outlet groups={GroupedItems} />
                     </div>
                 </div>
                 <div className="card__footer">
@@ -83,7 +83,7 @@ function GroupByExample() {
     );
 }
 
-function GroupedItems({ groups }: FinderContentProps<Vehicle>["groups"]) {
+function GroupedItems({ groups }: FinderOutletProps<Vehicle>["groups"]) {
     const { withBaseUrl } = useBaseUrlUtils();
     return (
         <div className="assetTable">

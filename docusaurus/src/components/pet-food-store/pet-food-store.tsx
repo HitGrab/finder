@@ -1,4 +1,4 @@
-import { Finder, FinderContentProps, finderRuleset, groupByRule } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, finderRuleset, groupByRule } from "@hitgrab/finder";
 import React, { useState, useMemo, Fragment } from "react";
 import styles from "./styles.module.css";
 import { faker } from "@faker-js/faker";
@@ -54,7 +54,7 @@ function PetFoodStore() {
                     $20
                 </div>
                 <div className={styles.list}>
-                    <Finder.Content groups={PetFoodStoreGroups} />
+                    <Finder.Outlet groups={PetFoodStoreGroups} />
                 </div>
                 <div className="listContainer__credits">Assets from https://mohammed-23446.itch.io/32-16x16-food-sprites</div>
             </Finder>
@@ -62,7 +62,7 @@ function PetFoodStore() {
     );
 }
 
-function PetFoodStoreGroups({ groups }: FinderContentProps<Food>["groups"]) {
+function PetFoodStoreGroups({ groups }: FinderOutletProps<Food>["groups"]) {
     const { withBaseUrl } = useBaseUrlUtils();
     return groups.map((group) => {
         return (

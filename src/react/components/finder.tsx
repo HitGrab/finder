@@ -5,6 +5,7 @@ import { FinderContent } from "./finder-content";
 import { FinderSearchTermHaystack } from "./finder-search-term-haystack";
 import { FinderCore } from "../../core/finder-core";
 import { EVENTS } from "../../core/core-constants";
+import { FinderOutlet } from "./finder-outlet";
 
 function Finder<FItem = any, FContext = any>({
     items,
@@ -79,6 +80,8 @@ function Finder<FItem = any, FContext = any>({
 }
 
 Finder.Content = FinderContent;
+
+Finder.Outlet = FinderOutlet;
 
 Finder.SearchTermHaystack = FinderSearchTermHaystack;
 

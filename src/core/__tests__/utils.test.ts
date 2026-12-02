@@ -1,6 +1,25 @@
 import { StringMatchTester } from "../search/string-match-tester";
+import { finderDictionary } from "../utils/rule-type-guards";
+import { MockObjectItem } from "./test-types";
 
 describe("Utils", () => {
+    test("Creates dictionaries", () => {
+        const rules = finderDictionary<MockObjectItem>([
+            {
+                searchFn: (item) => item.name,
+            },
+            {
+                id: "name",
+                filterFn: (item, value) => item.name === value,
+            },
+            {
+                id: "expiry",
+                sortFn: (item) => item.daysUntilExpiryDate,
+            },
+        ]);
+        console.log("HEY", rules);
+    });
+
     test("Every digit or word character is sequentially present in a haystack,", () => {
         const searchTerm = "AB    C\nD\r    E";
 
