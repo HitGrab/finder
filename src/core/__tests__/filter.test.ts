@@ -3,7 +3,8 @@ import { filterRule, finderRuleset, transformFilterToMultiple } from "../utils/r
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 import { FinderCore } from "../finder-core";
-import { WARNINGS } from "../core-constants";
+import { HydratedFilterRuleDefinition } from "../types/rule-types";
+import { WARNING_LOCALE } from "../errors/warning-locale";
 
 describe("Filters", () => {
     test("Boolean filter", () => {
@@ -95,7 +96,7 @@ describe("Filters", () => {
 
         expect(finder.filters.get(rule)).toEqual([5]);
 
-        const mysteryRule = finder.filters.getRule(rule);
+        const mysteryRule = finder.getRule<HydratedFilterRuleDefinition>(rule);
         finder.filters.toggle(rule, optionThree);
         finder.filters.add(mysteryRule.id, optionThree);
         finder.filters.add(mysteryRule, optionThree);
@@ -260,7 +261,7 @@ describe("Filters", () => {
                 },
             });
             const finder = new FinderCore(objectItems, { rules: [rule] });
-            const hydratedRule = finder.filters.getRule(rule);
+            const hydratedRule = finder.getRule<HydratedFilterRuleDefinition>(rule);
             expect(hydratedRule.options?.length).toBe(1000);
         });
 
@@ -283,7 +284,7 @@ describe("Filters", () => {
             });
 
             const finder = new FinderCore(objectItems, { rules: [rule] });
-            const hydratedRule = finder.filters.getRule(rule);
+            const hydratedRule = finder.getRule<HydratedFilterRuleDefinition>(rule);
             expect(hydratedRule.options?.length).toBe(2);
         });
 
@@ -774,43 +775,6 @@ describe("Filters", () => {
         });
     });
 
-    describe("Touched rules", () => {
-        test("Rules are marked as touched", () => {
-            const firstRuleDefinition = filterRule({
-                id: "price_is_below",
-                filterFn: (item: MockObjectItem, value: number) => item.price <= value,
-                defaultValue: 5,
-            });
-            const secondRuleDefinition = filterRule({
-                id: "has_seeds",
-                filterFn: (item: MockObjectItem) => item.name === "Apple",
-                boolean: true,
-            });
-
-            const finder = new FinderCore(objectItems, { rules: [firstRuleDefinition, secondRuleDefinition] });
-
-            // the definitions and hydrated rule are distinct objects
-            const firstHydratedRule = finder.filters.getRule(firstRuleDefinition);
-            const secondHydratedRule = finder.filters.getRule(secondRuleDefinition);
-
-            // starts empty
-            expect(finder.filters.touchedRules).toEqual([]);
-
-            // appears in the touched object once a value has been set
-            finder.filters.toggle(secondRuleDefinition);
-            expect(finder.filters.touchedRules).toContain(secondHydratedRule);
-
-            // once toggled a second time, the rule reverts to the default value and is no longer considered touched
-            finder.filters.toggle(secondRuleDefinition);
-            expect(finder.filters.touchedRules).not.toContain(secondHydratedRule);
-
-            finder.filters.set(firstRuleDefinition, 6);
-            expect(finder.filters.touchedRules).toContain(firstHydratedRule);
-            finder.filters.set(firstRuleDefinition, firstRuleDefinition.defaultValue);
-            expect(finder.filters.touchedRules).not.toContain(firstHydratedRule);
-        });
-    });
-
     test("Ignores invalid initialValues", () => {
         const rules = finderRuleset([]);
 
@@ -818,7 +782,7 @@ describe("Filters", () => {
 
         new FinderCore(objectItems, { rules, initialFilters: { not_a_real_rule: 5 } });
 
-        expect(consoleMock).toHaveBeenLastCalledWith(WARNINGS.INITIAL_RULE_NOT_FOUND, { rule: "not_a_real_rule" });
+        expect(consoleMock).toHaveBeenLastCalledWith(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { rule: "not_a_real_rule" });
         consoleMock.mockReset();
     });
 });

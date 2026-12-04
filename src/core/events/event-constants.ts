@@ -1,0 +1,30 @@
+export const EVENT_SOURCE = {
+    CORE: "core",
+    SEARCH: "search",
+    FILTER: "filter",
+    GROUP_BY: "groupBy",
+    SORT_BY: "sortBy",
+    PAGINATION: "pagination",
+} as const satisfies Record<string, string>;
+
+export const EVENTS = {
+    INIT: "init",
+    FIRST_USER_INTERACTION: "firstUserInteraction",
+    READY: "ready",
+    CHANGE: "change",
+    SET_ITEMS: "setItems",
+    SET_IS_LOADING: "setIsLoading",
+    SET_IS_DISABLED: "setIsDisabled",
+    SET_CONTEXT: "setContext",
+    SET_SEARCH_TERM: "setSearchTerm",
+    RESET_SEARCH_TERM: "resetSearchTerm",
+    SET_FILTER: "setFilter",
+    RESET_FILTERS: "resetFilters",
+    SET_SORT_BY: "setSortBy",
+    SET_SORT_BY_DIRECTION: "setSortDirection",
+    SET_GROUP_BY: "setGroupBy",
+    SET_GROUP_SORT_BY_DIRECTION: "setGroupBySortDirection",
+    SET_PAGE: "setPage",
+    SET_NUM_ITEMS_PER_PAGE: "setNumItemsPerPage",
+    SYNC_UPDATED_AT: "syncUpdatedAt",
+} as const satisfies Record<string, string>;

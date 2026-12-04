@@ -1,6 +1,6 @@
 import { clamp } from "lodash";
-import { EVENT_SOURCE, EVENTS } from "./core-constants";
 import { MixinInjectedDependencies, SerializedPaginationMixin } from "./types/core-types";
+import { EVENTS } from "./events/event-constants";
 
 interface InitialValues {
     page: number | undefined;
@@ -25,7 +25,7 @@ class PaginationMixin<FItem> {
             const previousPage = this.#page;
             this.#page = value;
             this.#deps.touch({
-                source: EVENT_SOURCE.PAGINATION,
+                source: "pagination",
                 event: EVENTS.SET_PAGE,
                 current: { page: this.#page },
                 initial: { page: previousPage },
@@ -39,7 +39,7 @@ class PaginationMixin<FItem> {
             this.numItemsPerPage = value;
 
             this.#deps.touch({
-                source: EVENT_SOURCE.PAGINATION,
+                source: "pagination",
                 event: EVENTS.SET_NUM_ITEMS_PER_PAGE,
                 current: { numItemsPerPage: this.numItemsPerPage },
                 initial: { numItemsPerPage: previousValue },

@@ -1,7 +1,7 @@
 import { FinderCore } from "../finder-core";
 import { HydratedRuleEffect, RuleDefinition, RuleEffect } from "../types/rule-types";
 
-export class RuleEffectAppendix<FItem, FContext> {
+export class EffectBook<FItem, FContext> {
     #definitions: RuleEffect[] = [];
 
     effects: HydratedRuleEffect[] = [];
@@ -12,7 +12,7 @@ export class RuleEffectAppendix<FItem, FContext> {
         }
     }
 
-    hydrateDefinitions(items: FItem[], context: FContext) {
+    hydrate(items: FItem[], context: FContext) {
         this.effects = this.#definitions.map((effect) => {
             const rules = typeof effect.rules === "function" ? effect.rules(items, context) : effect.rules;
             const rulesAsArray = Array.isArray(rules) ? rules : [rules];

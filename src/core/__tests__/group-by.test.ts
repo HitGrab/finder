@@ -1,4 +1,4 @@
-import { WARNINGS } from "../core-constants";
+import { WARNING_LOCALE } from "../errors/warning-locale";
 import { FinderCore } from "../finder-core";
 import { finderRuleset, groupByRule } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
@@ -156,7 +156,7 @@ describe("GroupBy", () => {
 
         new FinderCore(objectItems, { rules, initialGroupBy: "group_by_price" });
 
-        expect(consoleMock).toHaveBeenLastCalledWith(WARNINGS.INITIAL_RULE_NOT_FOUND, { initialGroupBy: "group_by_price" });
+        expect(consoleMock).toHaveBeenLastCalledWith(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { initialGroupBy: "group_by_price" });
         consoleMock.mockReset();
     });
 

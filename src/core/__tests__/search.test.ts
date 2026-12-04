@@ -3,13 +3,13 @@ import { FinderCore } from "../finder-core";
 import { filterRule, finderRuleset, groupByRule, searchRule, sortByRule } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
-import { WARNINGS } from "../core-constants";
+import { WARNING_LOCALE } from "../errors/warning-locale";
 
 describe("Search", () => {
     test("Default behaviour if no rule is set", () => {
-        const finder = new FinderCore(objectItems, { rules: [] });
+        const finder = new FinderCore(objectItems, {});
         expect(finder.search.hasSearchRule).toBe(false);
-        expect(finder.search.rule).toBe(undefined);
+        expect(finder.search.activeRule).toBe(undefined);
         expect(finder.search.hasSearchTerm).toBe(false);
     });
 
@@ -20,7 +20,7 @@ describe("Search", () => {
         });
         const finder = new FinderCore(objectItems, { rules: [rule] });
         expect(finder.search.hasSearchRule).toBe(true);
-        expect(finder.search.rule).toEqual(rule);
+        expect(finder.search.activeRule).toEqual(rule);
     });
 
     test("Search term mutators", () => {
@@ -73,7 +73,7 @@ describe("Search", () => {
 
         new FinderCore(objectItems, { rules, initialSearchTerm: "not_a_real_term" });
 
-        expect(consoleMock).toHaveBeenLastCalledWith(WARNINGS.INITIAL_SEARCH_RULE_NOT_FOUND, { initialSearchTerm: "not_a_real_term" });
+        expect(consoleMock).toHaveBeenLastCalledWith(WARNING_LOCALE.INITIAL_SEARCH_RULE_NOT_FOUND, { initialSearchTerm: "not_a_real_term" });
         consoleMock.mockReset();
     });
 
@@ -140,7 +140,7 @@ describe("Search", () => {
             requireGroup: true,
             ignoreGroupByRulesWhileSearchRuleIsActive: true,
         });
-        expect(finder.state).toBe("groups");
+        expect(finder.status).toBe("groups");
         expect(finder.matches.items).toBe(undefined);
         expect(finder.matches.groups).toEqual([
             { id: "five", items: [orange, banana] },
@@ -148,7 +148,7 @@ describe("Search", () => {
         ]);
 
         finder.search.setSearchTerm("apple");
-        expect(finder.state).toBe("items");
+        expect(finder.status).toBe("items");
 
         expect(finder.matches.items).toEqual([apple]);
         expect(finder.matches.groups).toBe(undefined);

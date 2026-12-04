@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 export function PriceFilterControls() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("price_between");
+    const rule = finder.rules.filter.price_between;
     const [min, setMin] = useState<number | undefined>(undefined);
     const [max, setMax] = useState<number | undefined>(undefined);
 

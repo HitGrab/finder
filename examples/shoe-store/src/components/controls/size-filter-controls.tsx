@@ -2,7 +2,7 @@ import { useFinder } from "@hitgrab/finder";
 
 export function SizeFilterControls() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("size");
+    const rule = finder.rules.filter.size;
 
     return (
         <div className="gridFilterList">

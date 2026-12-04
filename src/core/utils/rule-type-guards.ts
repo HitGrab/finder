@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-type-parameters */
 import { FinderCore } from "../finder-core";
-import { RuleDictionary } from "../types/core-types";
 import {
     FilterRuleWithBooleanValue,
     FilterRuleWithMultipleValues,
@@ -11,34 +10,14 @@ import {
     SortByRuleDefinition,
     AnyFilterRuleDefinition,
     RuleEffect,
-    FilterRuleDefinition,
+    RuleDictionary,
 } from "../types/rule-types";
-import { isFilterRuleDefinition, isGroupByRuleDefinition, isSearchRuleDefinition, isSortByRuleDefinition } from "./rule-utils";
 
 /**
  * Enforce structure for an array of rule of mixed types.
  */
 export function finderRuleset<FItem, FContext = any>(rules: RuleDefinition<FItem, FContext>[]) {
     return rules;
-}
-
-export function finderDictionary<FItem, FContext = any>(rules: RuleDefinition<FItem, FContext>[]) {
-    const dictionary: RuleDictionary<FItem, FContext> = {
-        search: rules.find(isSearchRuleDefinition),
-        filter: rules.filter(isFilterRuleDefinition).reduce<Record<string, FilterRuleDefinition>>((acc, rule) => {
-            acc[rule.id] ??= rule;
-            return acc;
-        }, {}),
-        sortBy: rules.filter(isSortByRuleDefinition).reduce<Record<string, SortByRuleDefinition>>((acc, rule) => {
-            acc[rule.id] ??= rule;
-            return acc;
-        }, {}),
-        groupBy: rules.filter(isGroupByRuleDefinition).reduce<Record<string, GroupByRuleDefinition>>((acc, rule) => {
-            acc[rule.id] ??= rule;
-            return acc;
-        }, {}),
-    };
-    return dictionary;
 }
 
 export function searchRule<FItem, FContext = any>(rule: SearchRuleDefinition<FItem, FContext>) {
@@ -102,4 +81,8 @@ export function transformFilterToMultiple<FItem, FValue, FContext = any>(filter:
     const composedFilter = { ...filter };
     delete composedFilter.boolean;
     return { ...composedFilter, multiple: true } as FilterRuleWithMultipleValues<FItem, FValue, FContext>;
+}
+
+export function isRuleDictionary(value: unknown): value is RuleDictionary {
+    return value !== null && typeof value === "object" && ["search", "filter", "sortBy", "groupBy"].some((group) => Object.keys(value).includes(group));
 }

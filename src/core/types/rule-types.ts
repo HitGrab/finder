@@ -71,6 +71,7 @@ export interface HydratedFilterRuleDefinition<FItem = any, FValue = any, FContex
     options?: FilterOption<FValue>[];
     multiple: boolean;
     boolean: boolean;
+    required: boolean;
     _isHydrated: true;
 }
 
@@ -127,3 +128,19 @@ export interface HydratedRuleEffect<FItem = any, FContext = any> {
     rules: (string | RuleDefinition<FItem>)[];
     onChange: (instance: FinderCore<FItem, FContext>, rule: RuleDefinition<FItem>) => void;
 }
+
+export interface RuleDictionary<FItem = any, FContext = any> {
+    search: SearchRuleDefinition<FItem, FContext> | undefined;
+    filter: Record<string, FilterRuleDefinition<FItem, any, FContext>>;
+    sortBy: Record<string, SortByRuleDefinition<FItem, FContext>>;
+    groupBy: Record<string, GroupByRuleDefinition<FItem, FContext>>;
+}
+
+export interface HydratedRuleDictionary<FItem = any, FContext = any> {
+    search: SearchRuleDefinition<FItem, FContext> | undefined;
+    filter: Record<string, HydratedFilterRuleDefinition<FItem, any, FContext>>;
+    sortBy: Record<string, SortByRuleDefinition<FItem, FContext>>;
+    groupBy: Record<string, GroupByRuleDefinition<FItem, FContext>>;
+}
+
+export type RuleIdentifier = string | { id: string };

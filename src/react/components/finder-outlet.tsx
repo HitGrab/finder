@@ -1,59 +1,47 @@
 import { ElementType, ReactElement } from "react";
 import { FinderOutletProps } from "../types/react-types";
 import { useFinder } from "../hooks/use-finder";
+import { STATUS } from "../../core/core-constants";
 
-interface FinderContentContainerProps<FItem, FContext> {
-    loading?: ElementType<FinderOutletProps<FItem, FContext>["loading"]> | ReactElement<FinderOutletProps<FItem, FContext>["loading"]>;
-    empty?: ElementType<FinderOutletProps<FItem, FContext>["empty"]> | ReactElement<FinderOutletProps<FItem, FContext>["empty"]>;
-    noMatches?: ElementType<FinderOutletProps<FItem, FContext>["noMatches"]> | ReactElement<FinderOutletProps<FItem, FContext>["noMatches"]>;
-    items?: ElementType<FinderOutletProps<FItem, FContext>["items"]> | ReactElement<FinderOutletProps<FItem, FContext>["items"]>;
-    groups?: ElementType<FinderOutletProps<FItem, FContext>["groups"]> | ReactElement<FinderOutletProps<FItem, FContext>["groups"]>;
+type OutletRenderProp<T> = ElementType<T> | ReactElement<T> | Iterable<ReactElement<T>> | string;
+
+interface FinderOutletContainerProps<FItem, FContext> {
+    items?: OutletRenderProp<FinderOutletProps<FItem, FContext>["items"]>;
+    groups?: OutletRenderProp<FinderOutletProps<FItem, FContext>["groups"]>;
+    loading?: OutletRenderProp<FinderOutletProps<FItem, FContext>["loading"]>;
+    empty?: OutletRenderProp<FinderOutletProps<FItem, FContext>["empty"]>;
+    noMatches?: OutletRenderProp<FinderOutletProps<FItem, FContext>["noMatches"]>;
 }
-function FinderOutlet<FItem = any, FContext = any>(props: FinderContentContainerProps<FItem, FContext>) {
+function FinderOutlet<FItem = any, FContext = any>(props: FinderOutletContainerProps<FItem, FContext>) {
     const finder = useFinder();
     if (Object.values(props).length === 0) {
         throw new Error("No render props were found.");
     }
 
-    const { loading: LoadingComponent, empty: EmptyComponent, noMatches: NoMatchesComponent, items: ItemsComponent, groups: GroupsComponent } = props;
-
-    if (finder.state === "loading") {
-        if (typeof LoadingComponent === "function") {
-            return <LoadingComponent pagination={finder.pagination} context={finder.context as FContext} />;
+    if (finder.status === STATUS.LOADING || finder.status === STATUS.EMPTY || finder.status === STATUS.NO_MATCHES) {
+        const Component = props?.[finder.status];
+        if (typeof Component === "function") {
+            return <Component context={finder.context as FContext} />;
         }
 
-        return LoadingComponent ?? null;
+        return Component ?? null;
     }
 
-    if (finder.state === "empty") {
-        if (typeof EmptyComponent === "function") {
-            return <EmptyComponent pagination={finder.pagination} context={finder.context as FContext} />;
+    if (finder.status === STATUS.ITEMS && finder.matches.items) {
+        const Component = props?.[finder.status];
+        if (typeof Component === "function") {
+            return <Component items={finder.matches.items} context={finder.context as FContext} />;
         }
-
-        return EmptyComponent ?? null;
+        return Component ?? null;
     }
 
-    if (finder.state === "noMatches") {
-        if (typeof NoMatchesComponent === "function") {
-            return <NoMatchesComponent pagination={finder.pagination} context={finder.context as FContext} />;
+    if (finder.status === STATUS.GROUPS && finder.matches.groups) {
+        const Component = props?.[finder.status];
+        if (typeof Component === "function") {
+            return <Component groups={finder.matches.groups} context={finder.context as FContext} />;
         }
 
-        return NoMatchesComponent ?? null;
-    }
-
-    if (finder.state === "items" && finder.matches.items) {
-        if (typeof ItemsComponent === "function") {
-            return <ItemsComponent items={finder.matches.items} pagination={finder.pagination} context={finder.context as FContext} />;
-        }
-        return ItemsComponent ?? null;
-    }
-
-    if (finder.state === "groups" && finder.matches.groups) {
-        if (typeof GroupsComponent === "function") {
-            return <GroupsComponent groups={finder.matches.groups} pagination={finder.pagination} context={finder.context as FContext} />;
-        }
-
-        return GroupsComponent ?? null;
+        return Component ?? null;
     }
 
     return null;

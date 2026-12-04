@@ -1,19 +1,19 @@
-import { ERRORS } from "../core-constants";
-import { FinderError } from "../finder-error";
+import { ERROR_LOCALE } from "../errors/error-locale";
+import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, FilterRuleWithMultipleValues } from "../types/rule-types";
 
 export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithMultipleValues) {
     return {
         validate(value: unknown) {
             if (value !== undefined && Array.isArray(value) === false) {
-                throw new FinderError(ERRORS.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
+                throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
             }
             if (definition.strictOptions && Array.isArray(definition.options) && Array.isArray(value)) {
                 const hasMatchingOptionValues = value.every((row) => {
                     return definition.options?.some((option) => option.value === row);
                 });
                 if (hasMatchingOptionValues === false) {
-                    throw new FinderError(ERRORS.NO_MATCHING_OPTION_FOUND_WITH_STRICT_OPTIONS, { rule: definition, value });
+                    throw new FinderError(ERROR_LOCALE.NO_MATCHING_OPTION_FOUND_WITH_STRICT_OPTIONS, { rule: definition, value });
                 }
             }
             return true;
@@ -33,7 +33,7 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
             if (Array.isArray(value)) {
                 return value;
             }
-            throw new FinderError(ERRORS.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
+            throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
         },
 
         has(value: unknown, optionValue?: any): boolean {
@@ -61,13 +61,13 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
             const parsedValue = this.parse(value);
 
             if (Array.isArray(parsedValue) === false) {
-                throw new FinderError(ERRORS.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value: parsedValue });
+                throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value: parsedValue });
             }
             if (optionValue === undefined) {
-                throw new FinderError(ERRORS.TOGGLING_OPTION_WITHOUT_PASSING_OPTION, { rule: definition });
+                throw new FinderError(ERROR_LOCALE.TOGGLING_OPTION_WITHOUT_PASSING_OPTION, { rule: definition });
             }
             if (definition.options === undefined) {
-                throw new FinderError(ERRORS.TOGGLING_OPTION_ON_RULE_WITH_NO_OPTIONS, { rule: definition, optionValue });
+                throw new FinderError(ERROR_LOCALE.TOGGLING_OPTION_ON_RULE_WITH_NO_OPTIONS, { rule: definition, optionValue });
             }
 
             const optionToToggle = definition.options.find((option) => {
@@ -77,7 +77,7 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
                 return option.value === optionValue;
             });
             if (optionToToggle === undefined) {
-                throw new FinderError(ERRORS.TOGGLING_OPTION_THAT_DOES_NOT_EXIST, { rule: definition, optionValue });
+                throw new FinderError(ERROR_LOCALE.TOGGLING_OPTION_THAT_DOES_NOT_EXIST, { rule: definition, optionValue });
             }
 
             if (parsedValue.includes(optionToToggle.value)) {
@@ -90,7 +90,7 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
         add(value: unknown, optionValue: any) {
             const parsedValue = this.parse(value);
             if (optionValue === undefined) {
-                throw new FinderError(ERRORS.ADDING_OPTION_TO_MULTIPLE_FILTER_WITHOUT_OPTION_VALUE, { rule: definition, optionValue });
+                throw new FinderError(ERROR_LOCALE.ADDING_OPTION_TO_MULTIPLE_FILTER_WITHOUT_OPTION_VALUE, { rule: definition, optionValue });
             }
 
             // check if the passed optionValue lines up with a predefined option

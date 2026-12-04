@@ -1,5 +1,5 @@
-import { ERRORS } from "../core-constants";
-import { FinderError } from "../finder-error";
+import { ERROR_LOCALE } from "../errors/error-locale";
+import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition } from "../types/rule-types";
 import { isMultipleFilterRuleDefinition, isBooleanFilterRuleDefinition, isSingleValueFilterRuleDefinition } from "../utils/rule-utils";
 import { BooleanFilterHandler } from "./boolean-filter-handler";
@@ -16,5 +16,5 @@ export function makeFilterHandler(definition: HydratedFilterRuleDefinition) {
     if (isSingleValueFilterRuleDefinition(definition)) {
         return SingleFilterHandler(definition);
     }
-    throw new FinderError(ERRORS.INVALID_RULE_SHAPE, { definition });
+    throw new FinderError(ERROR_LOCALE.INVALID_RULE_SHAPE, { definition });
 }

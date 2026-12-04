@@ -2,7 +2,7 @@ import { useFinder } from "@hitgrab/finder";
 
 export function ColorFilterControls() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("color");
+    const rule = finder.filters.rules.color;
 
     const optionMatches = finder.filters.testRuleOptions(rule);
 

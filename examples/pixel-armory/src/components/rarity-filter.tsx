@@ -2,7 +2,7 @@ import { useFinder } from "@hitgrab/finder";
 
 function RarityFilter() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("rarity");
+    const rule = finder.rules.filter.rarity;
     return (
         <>
             {rule?.options?.map((option) => {

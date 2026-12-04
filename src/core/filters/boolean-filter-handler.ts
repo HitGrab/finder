@@ -1,12 +1,12 @@
-import { ERRORS } from "../core-constants";
-import { FinderError } from "../finder-error";
+import { ERROR_LOCALE } from "../errors/error-locale";
+import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, FilterRuleWithBooleanValue } from "../types/rule-types";
 
 export function BooleanFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithBooleanValue) {
     return {
         validate(value: unknown) {
             if (value !== undefined && typeof value !== "boolean") {
-                throw new FinderError(ERRORS.SETTING_BOOLEAN_FILTER_WITHOUT_BOOLEAN_VALUE, { rule: definition, value });
+                throw new FinderError(ERROR_LOCALE.SETTING_BOOLEAN_FILTER_WITHOUT_BOOLEAN_VALUE, { rule: definition, value });
             }
             return true;
         },
@@ -35,19 +35,19 @@ export function BooleanFilterHandler(definition: HydratedFilterRuleDefinition & 
 
         toggle(value: unknown, optionValue?: any) {
             if (optionValue !== undefined) {
-                throw new FinderError(ERRORS.TOGGLING_BOOLEAN_FILTER_WITH_UNUSED_VALUE, { rule: definition, value });
+                throw new FinderError(ERROR_LOCALE.TOGGLING_BOOLEAN_FILTER_WITH_UNUSED_VALUE, { rule: definition, value });
             }
             const parsedValue = this.parse(value);
             return !parsedValue;
         },
 
         add(value: unknown, optionValue: any) {
-            throw new FinderError(ERRORS.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+            throw new FinderError(ERROR_LOCALE.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
         },
 
         delete(value: unknown, optionValue?: any) {
             if (optionValue !== undefined) {
-                throw new FinderError(ERRORS.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+                throw new FinderError(ERROR_LOCALE.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
             }
             return undefined;
         },

@@ -1,5 +1,13 @@
-import { ElementType, PropsWithChildren, ReactElement, ReactNode, RefObject } from "react";
-//#region src/core/core-constants.d.ts
+import { ElementType, PropsWithChildren, ReactElement, RefObject } from "react";
+//#region src/core/events/event-constants.d.ts
+declare const EVENT_SOURCE: {
+  readonly CORE: "core";
+  readonly SEARCH: "search";
+  readonly FILTER: "filter";
+  readonly GROUP_BY: "groupBy";
+  readonly SORT_BY: "sortBy";
+  readonly PAGINATION: "pagination";
+};
 declare const EVENTS: {
   readonly INIT: "init";
   readonly FIRST_USER_INTERACTION: "firstUserInteraction";
@@ -21,33 +29,21 @@ declare const EVENTS: {
   readonly SET_NUM_ITEMS_PER_PAGE: "setNumItemsPerPage";
   readonly SYNC_UPDATED_AT: "syncUpdatedAt";
 };
-declare const EVENT_SOURCE: {
-  readonly CORE: "core";
-  readonly SEARCH: "search";
-  readonly FILTERS: "filters";
-  readonly GROUP_BY: "groupBy";
-  readonly SORT_BY: "sortBy";
-  readonly PAGINATION: "pagination";
-};
 //#endregion
 //#region src/core/types/event-types.d.ts
-type FinderTouchSource = (typeof EVENT_SOURCE)[keyof typeof EVENT_SOURCE];
 interface FinderSharedEventProps {
-  source: string;
+  source: (typeof EVENT_SOURCE)[keyof typeof EVENT_SOURCE];
   event: FinderEventName;
   timestamp: number;
   instance: FinderCore;
 }
 interface FinderInitEvent extends FinderSharedEventProps {
-  source: "core";
   event: "init";
 }
 interface FinderFirstUserInteractionEvent extends FinderSharedEventProps {
-  source: "core";
   event: "firstUserInteraction";
 }
 interface FinderReadyEvent extends FinderSharedEventProps {
-  source: "core";
   event: "ready";
 }
 type FinderEvent = FinderInitEvent | FinderFirstUserInteractionEvent | FinderReadyEvent | FinderChangeEvent;
@@ -59,7 +55,7 @@ type FinderOnChangeCallback = (event: FinderChangeEvent) => void;
  * Internal communication between mixins and core
  */
 interface FinderTouchEvent {
-  source: FinderTouchSource;
+  source: (typeof EVENT_SOURCE)[keyof typeof EVENT_SOURCE];
   event: FinderEventName;
   current: any;
   initial: any;
@@ -80,12 +76,9 @@ declare class FinderCore<FItem = any, FContext = any> {
   constructor(items: FItem[] | null | undefined, options: FinderConstructorOptions<FItem, FContext>);
   get items(): FItem[];
   get context(): FContext;
-  get isReady(): boolean;
-  get isEmpty(): boolean;
-  get hasMatches(): boolean;
   get isLoading(): boolean;
   get disabled(): boolean;
-  get state(): "loading" | "empty" | "groups" | "items" | "noMatches";
+  get status(): FinderStatus;
   get updatedAt(): number;
   get events(): {
     on: (event: FinderEventName, callback: EventCallback) => void;
@@ -98,7 +91,7 @@ declare class FinderCore<FItem = any, FContext = any> {
    */
   get matches(): ResultSnapshot<FItem>;
   get search(): {
-    rule: SearchRuleDefinition<unknown, any> | undefined;
+    activeRule: SearchRuleDefinition<any, any> | undefined;
     searchTerm: string;
     suggestedFilters: SearchRuleSuggestion[];
     hasSearchTerm: boolean;
@@ -112,45 +105,43 @@ declare class FinderCore<FItem = any, FContext = any> {
     raw: {
       [k: string]: any;
     };
+    rules: Record<string, HydratedFilterRuleDefinition<any, any, any>>;
     activeRules: HydratedFilterRuleDefinition<any, any, any>[];
-    touchedRules: HydratedFilterRuleDefinition<any, any, any>[];
-    rules: HydratedFilterRuleDefinition<any, any, any>[];
-    isActive: (identifier: string | AnyFilterRuleDefinition<any, any>) => boolean;
-    get: (identifier: string | AnyFilterRuleDefinition<any, any>) => any;
+    isActive: (identifier: string | AnyFilterRuleDefinition<any, never>) => boolean;
+    get: (identifier: string | AnyFilterRuleDefinition<any, never>) => any;
     add: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue | FilterOption<FValue>) => void;
-    has: (identifier: string | AnyFilterRuleDefinition<any, any>, optionValue?: any) => boolean;
-    getRule: (identifier: string | AnyFilterRuleDefinition<any, any>) => HydratedFilterRuleDefinition<any, any, any>;
+    has: (identifier: string | AnyFilterRuleDefinition<any, never>, optionValue?: any) => boolean;
     toggle: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue | FilterOption<FValue>) => void;
     set: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, value?: FValue | FValue[]) => void;
     delete: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue | FilterOption<FValue>) => void;
     reset: () => void;
     test: (options: FilterTestOptions) => any[];
     testRule: ({ rule: identifier, value, ...options }: FilterTestRuleOptions) => any[];
-    testRuleOptions: (identifier: string | AnyFilterRuleDefinition<any, any>, isAdditive?: boolean) => Map<any, any>;
+    testRuleOptions: (identifier: string | AnyFilterRuleDefinition<any, never>, isAdditive?: boolean) => Map<any, any>;
   };
   get sortBy(): {
-    activeRule: SortByRuleDefinition<unknown, any> | undefined;
+    rules: Record<string, SortByRuleDefinition<any, any>>;
+    activeRule: SortByRuleDefinition<any, any> | undefined;
     sortDirection: SortDirection;
     userHasSetSortDirection: boolean;
-    rules: SortByRuleDefinition<unknown, any>[];
-    set: (identifier?: string | SortByRuleDefinition, incomingSortDirection?: SortDirection) => void;
-    toggle: (identifier: string | SortByRuleDefinition) => void;
-    isRuleActive: (identifier: string | SortByRuleDefinition) => boolean;
+    set: (identifier?: RuleIdentifier, incomingSortDirection?: SortDirection) => void;
+    toggle: (identifier: RuleIdentifier) => void;
+    isRuleActive: (identifier: RuleIdentifier) => boolean;
     reset: () => void;
     setSortDirection: (incomingSortDirection?: SortDirection) => void;
     cycleSortDirection: () => void;
     toggleSortDirection: () => void;
   };
   get groupBy(): {
-    activeRule: GroupByRuleDefinition<unknown, any> | undefined;
+    rules: Record<string, GroupByRuleDefinition<any, any>>;
+    activeRule: GroupByRuleDefinition<any, any> | undefined;
     requireGroup: boolean;
-    rules: GroupByRuleDefinition<unknown, any>[];
     groupBySortDirection: SortDirection | undefined;
-    set: (identifier?: string | GroupByRuleDefinition<any, any>) => void;
-    toggle: (identifier: string | GroupByRuleDefinition<any, any>) => void;
+    set: (identifier?: RuleIdentifier) => void;
+    toggle: (identifier: RuleIdentifier) => void;
     setGroupSortDirection: (direction?: SortDirection) => void;
     setRequireGroup: (value: boolean) => void;
-    test: (identifier: string | GroupByRuleDefinition<any, any>, groupBySortDirection?: SortDirection, isAdditive?: boolean) => FinderResultGroup<FItem>[];
+    test: (identifier: RuleIdentifier, groupBySortDirection?: SortDirection, isAdditive?: boolean) => FinderResultGroup<FItem>[];
     reset: () => void;
   };
   get pagination(): {
@@ -163,30 +154,22 @@ declare class FinderCore<FItem = any, FContext = any> {
     setPage: (value?: number) => void;
     setNumItemsPerPage: (value?: number) => void;
   };
-  get ruleBook(): {
-    list: {
-      search: SearchRuleDefinition<unknown, any> | undefined;
-      filters: (FilterRuleWithSingleValue<unknown, any, any> | FilterRuleWithMultipleValues<unknown, any, any> | FilterRuleWithBooleanValue<unknown, boolean, any>)[];
-      sortBy: SortByRuleDefinition<unknown, any>[];
-      groupBy: GroupByRuleDefinition<unknown, any>[];
-    };
-    get: (identifier: string | RuleDefinition) => RuleDefinition | undefined;
-    has: (identifier: string | RuleDefinition) => boolean;
-  };
+  get rules(): HydratedRuleDictionary<any, any>;
+  getRule<T extends RuleDefinition>(identifier: string | RuleDefinition): T;
+  hasRule(identifier: string | RuleDefinition): boolean;
   /**
    * Mutators
    */
   setItems(items: FItem[] | null | undefined): void;
   setIsLoading(value?: boolean): void;
   setIsDisabled(value?: boolean): void;
-  setRules(definitions?: RuleDefinition<FItem>[]): void;
+  setRules(definitions?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>): void;
   setEffects(effects?: RuleEffect<FItem>[]): void;
   setContext(context?: FContext): void;
   /**
    * Utils
    */
   test(mixins: SnapshotSerializedMixins, isAdditive?: boolean): FItem[];
-  getRule<T extends RuleDefinition<FItem>>(identifier: string | RuleDefinition<FItem>): T | undefined;
   toJSON(): Omit<FinderConstructorOptions<FItem, any>, "rules">;
 }
 //#endregion
@@ -251,6 +234,7 @@ interface HydratedFilterRuleDefinition<FItem = any, FValue = any, FContext = any
   options?: FilterOption<FValue>[];
   multiple: boolean;
   boolean: boolean;
+  required: boolean;
   _isHydrated: true;
 }
 interface SortByRuleDefinition<FItem = any, FContext = any> extends Rule {
@@ -283,10 +267,25 @@ interface RuleEffect<FItem = any, FContext = any> {
   rules: string | RuleDefinition<FItem> | (string | RuleDefinition<FItem>)[] | ((items: FItem[], context: FContext) => string | RuleDefinition<FItem> | (string | RuleDefinition<FItem>)[]);
   onChange: (instance: FinderCore<FItem, FContext>, rule: RuleDefinition<FItem>) => void;
 }
+interface RuleDictionary<FItem = any, FContext = any> {
+  search: SearchRuleDefinition<FItem, FContext> | undefined;
+  filter: Record<string, FilterRuleDefinition<FItem, any, FContext>>;
+  sortBy: Record<string, SortByRuleDefinition<FItem, FContext>>;
+  groupBy: Record<string, GroupByRuleDefinition<FItem, FContext>>;
+}
+interface HydratedRuleDictionary<FItem = any, FContext = any> {
+  search: SearchRuleDefinition<FItem, FContext> | undefined;
+  filter: Record<string, HydratedFilterRuleDefinition<FItem, any, FContext>>;
+  sortBy: Record<string, SortByRuleDefinition<FItem, FContext>>;
+  groupBy: Record<string, GroupByRuleDefinition<FItem, FContext>>;
+}
+type RuleIdentifier = string | {
+  id: string;
+};
 //#endregion
 //#region src/core/types/core-types.d.ts
 interface FinderConstructorOptions<FItem, FContext = any> {
-  rules?: RuleDefinition<FItem, FContext>[];
+  rules?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>;
   effects?: RuleEffect<FItem, FContext>[];
   context?: FContext;
   isLoading?: boolean;
@@ -348,20 +347,11 @@ interface SerializedGroupByMixin {
   rule?: GroupByRuleDefinition;
   groupBySortDirection?: SortDirection;
 }
-interface PaginationMixinInterface {
-  page: number;
-  offset: number;
-  numItemsPerPage: number | undefined;
-  numTotalItems: number;
-  lastPage: number | undefined;
-  isPaginated: boolean;
-  setPage: (value: number) => void;
-  setNumItemsPerPage: (value: number) => void;
-}
 interface SearchRuleSuggestion {
   rule: HydratedFilterRuleDefinition;
   optionMatches?: FilterOption[];
 }
+type FinderStatus = "loading" | "empty" | "items" | "groups" | "noMatches";
 //#endregion
 //#region src/core/types/string-match-types.d.ts
 /**
@@ -379,27 +369,22 @@ interface FinderProps<FItem, FContext> extends FinderConstructorOptions<FItem, F
   items: FItem[] | undefined | null;
   controllerRef?: RefObject<FinderCore<FItem, FContext> | null>;
 }
-interface FinderContentProps<FItem = any, FContext = any> {
+interface FinderOutletProps<FItem = any, FContext = any> {
   empty: {
-    pagination: PaginationMixinInterface;
     context: FContext;
   };
   loading: {
-    pagination: PaginationMixinInterface;
     context: FContext;
   };
   noMatches: {
-    pagination: PaginationMixinInterface;
     context: FContext;
   };
   items: {
     items: FItem[];
-    pagination: PaginationMixinInterface;
     context: FContext;
   };
   groups: {
     groups: FinderResultGroup<FItem>[];
-    pagination: PaginationMixinInterface;
     context: FContext;
   };
 }
@@ -460,16 +445,6 @@ declare function transformFilterToMultiple<FItem, FValue, FContext = any>(filter
 //#region src/react/hooks/use-finder.d.ts
 declare function useFinder<FItem = any, FContext = undefined>(): FinderCore<FItem, FContext>;
 //#endregion
-//#region src/react/components/finder-content.d.ts
-interface FinderContentContainerProps<FItem, FContext> {
-  loading?: ElementType<FinderContentProps<FItem, FContext>["loading"]> | ReactElement<FinderContentProps<FItem, FContext>["loading"]> | Iterable<ReactNode>;
-  empty?: ElementType<FinderContentProps<FItem, FContext>["empty"]> | ReactElement<FinderContentProps<FItem, FContext>["empty"]> | Iterable<ReactNode>;
-  noMatches?: ElementType<FinderContentProps<FItem, FContext>["noMatches"]> | ReactElement<FinderContentProps<FItem, FContext>["noMatches"]> | Iterable<ReactNode>;
-  items?: ElementType<FinderContentProps<FItem, FContext>["items"]> | ReactElement<FinderContentProps<FItem, FContext>["items"]> | Iterable<ReactNode>;
-  groups?: ElementType<FinderContentProps<FItem, FContext>["groups"]> | ReactElement<FinderContentProps<FItem, FContext>["groups"]> | Iterable<ReactNode>;
-}
-declare function FinderContent<FItem = any, FContext = any>(props: FinderContentContainerProps<FItem, FContext>): import("react").JSX.Element | Iterable<ReactNode> | null;
-//#endregion
 //#region src/react/components/finder-search-term-haystack.d.ts
 interface FinderSearchTermHaystackProps {
   children: string;
@@ -478,10 +453,23 @@ interface FinderSearchTermHaystackProps {
 }
 declare function FinderSearchTermHaystack({ Match, Miss, children: haystack }: FinderSearchTermHaystackProps): string | import("react").JSX.Element;
 //#endregion
+//#region src/react/components/finder-outlet.d.ts
+type OutletRenderProp<T> = ElementType<T> | ReactElement<T> | Iterable<ReactElement<T>> | string;
+interface FinderOutletContainerProps<FItem, FContext> {
+  items?: OutletRenderProp<FinderOutletProps<FItem, FContext>["items"]>;
+  groups?: OutletRenderProp<FinderOutletProps<FItem, FContext>["groups"]>;
+  loading?: OutletRenderProp<FinderOutletProps<FItem, FContext>["loading"]>;
+  empty?: OutletRenderProp<FinderOutletProps<FItem, FContext>["empty"]>;
+  noMatches?: OutletRenderProp<FinderOutletProps<FItem, FContext>["noMatches"]>;
+}
+declare function FinderOutlet<FItem = any, FContext = any>(props: FinderOutletContainerProps<FItem, FContext>): string | import("react").JSX.Element | Iterable<ReactElement<{
+  context: FContext;
+}, string | import("react").JSXElementConstructor<any>>> | null;
+//#endregion
 //#region src/react/components/finder.d.ts
 declare function Finder<FItem = any, FContext = any>({ items, rules, effects, initialSearchTerm, initialSortBy, initialSortDirection, initialGroupBy, initialGroupBySortDirection, initialFilters, context, isLoading, disabled, page, numItemsPerPage, requireGroup, ignoreSortByRulesWhileSearchRuleIsActive, ignoreGroupByRulesWhileSearchRuleIsActive, onInit, onReady, onFirstUserInteraction, onChange, controllerRef, children }: FinderProps<FItem, FContext>): import("react").JSX.Element;
 declare namespace Finder {
-  var Content: typeof FinderContent;
+  var Outlet: typeof FinderOutlet;
   var SearchTermHaystack: typeof FinderSearchTermHaystack;
 }
 //#endregion
@@ -500,4 +488,4 @@ interface StringMatchProps {
  */
 declare function StringMatch({ needle, haystack, Match, Miss }: StringMatchProps): string | (string | import("react").JSX.Element)[];
 //#endregion
-export { type AnyFilterRuleDefinition, type FilterOption, type FilterRuleDefinition, Finder, type FinderChangeEvent, type FinderConstructorOptions, type FinderContentProps, type FinderEvent, type FinderFirstUserInteractionEvent, type FinderInitEvent, type FinderProps, type FinderReadyEvent, type FinderResultGroup, type GroupByRuleDefinition, type RuleDefinition, type RuleEffect, type SearchRuleDefinition, type SortByRuleDefinition, type SortDirection, StringMatch, type StringMatchSegmentProps, StringMatchTester, filterRule, finderRuleset, groupByRule, ruleEffect, searchRule, sortByRule, transformFilterToBoolean, transformFilterToMultiple, transformFilterToSingleValue, useFinder, useFinderRef };
+export { type AnyFilterRuleDefinition, type FilterOption, type FilterRuleDefinition, Finder, type FinderChangeEvent, type FinderConstructorOptions, type FinderEvent, type FinderFirstUserInteractionEvent, type FinderInitEvent, type FinderOutletProps, type FinderProps, type FinderReadyEvent, type FinderResultGroup, type GroupByRuleDefinition, type RuleDefinition, type RuleEffect, type SearchRuleDefinition, type SortByRuleDefinition, type SortDirection, StringMatch, type StringMatchSegmentProps, StringMatchTester, filterRule, finderRuleset, groupByRule, ruleEffect, searchRule, sortByRule, transformFilterToBoolean, transformFilterToMultiple, transformFilterToSingleValue, useFinder, useFinderRef };

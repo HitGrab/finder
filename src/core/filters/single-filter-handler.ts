@@ -1,5 +1,5 @@
-import { ERRORS } from "../core-constants";
-import { FinderError } from "../finder-error";
+import { ERROR_LOCALE } from "../errors/error-locale";
+import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, FilterRuleWithSingleValue } from "../types/rule-types";
 
 export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithSingleValue) {
@@ -10,7 +10,7 @@ export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & F
                     return option.value === value;
                 });
                 if (hasMatchingOptionValue === undefined) {
-                    throw new FinderError(ERRORS.NO_MATCHING_OPTION_FOUND_WITH_STRICT_OPTIONS, { rule: definition, value });
+                    throw new FinderError(ERROR_LOCALE.NO_MATCHING_OPTION_FOUND_WITH_STRICT_OPTIONS, { rule: definition, value });
                 }
             }
             return true;
@@ -56,12 +56,12 @@ export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & F
         },
 
         add(value: unknown, optionValue: any) {
-            throw new FinderError(ERRORS.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+            throw new FinderError(ERROR_LOCALE.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
         },
 
         delete(value: unknown, optionValue?: any) {
             if (optionValue !== undefined) {
-                throw new FinderError(ERRORS.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+                throw new FinderError(ERROR_LOCALE.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
             }
             return undefined;
         },

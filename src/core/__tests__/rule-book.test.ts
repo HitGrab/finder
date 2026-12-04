@@ -27,13 +27,13 @@ describe("RuleBook", () => {
         const rules = finderRuleset<MockObjectItem>([singleValueFilter, multipleFilter, booleanFilter]);
         const finder = new FinderCore(objectItems, { rules });
 
-        const hydratedRule = finder.filters.getRule(singleValueFilter);
+        const hydratedRule = finder.filters.rules.price_is_below;
 
-        expect(finder.ruleBook.has("price_is_below")).toBe(true);
-        expect(finder.ruleBook.has(singleValueFilter)).toBe(true);
-        expect(finder.ruleBook.get("price_is_below")).toEqual(hydratedRule);
+        expect(finder.rules.filter.price_is_below).toHaveProperty("id", "price_is_below");
+        expect(finder.hasRule(singleValueFilter)).toBe(true);
+        expect(finder.getRule("price_is_below")).toEqual(hydratedRule);
 
-        expect(finder.ruleBook.has("imaginary_rule")).toBe(false);
-        expect(finder.ruleBook.get("imaginary_rule")).toBe(undefined);
+        expect(finder.hasRule("imaginary_rule")).toBe(false);
+        expect(finder.getRule("imaginary_rule")).toBe(undefined);
     });
 });

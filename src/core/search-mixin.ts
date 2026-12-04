@@ -1,9 +1,11 @@
-import { ERRORS, EVENT_SOURCE, EVENTS, WARNINGS } from "./core-constants";
-import { FinderError } from "./finder-error";
 import { sequentialCharacterSearchAlgorithm } from "./search/sequential-character-search-algorithm";
 import { MixinInjectedDependencies, SearchRuleSuggestion, SerializedSearchMixin } from "./types/core-types";
-import { isFilterRuleDefinitionWithHydratedOptions, isSearchRuleDefinition } from "./utils/rule-utils";
 import { partition } from "lodash";
+import { RuleIdentifier } from "./types/rule-types";
+import { WARNING_LOCALE } from "./errors/warning-locale";
+import { FinderError } from "./errors/finder-error";
+import { ERROR_LOCALE } from "./errors/error-locale";
+import { EVENTS } from "./events/event-constants";
 
 interface InitialValues {
     initialSearchTerm: string | undefined;
@@ -15,19 +17,19 @@ class SearchMixin<FItem> {
     #deps;
 
     constructor({ initialSearchTerm }: InitialValues, deps: MixinInjectedDependencies<FItem>) {
-        if (initialSearchTerm && deps.getRuleBook().rules.find(isSearchRuleDefinition) === undefined) {
-            console.warn(WARNINGS.INITIAL_SEARCH_RULE_NOT_FOUND, { initialSearchTerm });
+        this.#deps = deps;
+        if (initialSearchTerm && deps.getRuleBook().rules.search === undefined) {
+            console.warn(WARNING_LOCALE.INITIAL_SEARCH_RULE_NOT_FOUND, { initialSearchTerm });
         }
         this.searchTerm = initialSearchTerm ?? "";
-        this.#deps = deps;
     }
 
-    get rule() {
-        return this.#deps.getRuleBook().rules.find(isSearchRuleDefinition);
+    get activeRule() {
+        return this.#deps.getRuleBook().rules.search;
     }
 
     get hasSearchRule() {
-        return this.rule !== undefined;
+        return this.activeRule !== undefined;
     }
 
     get hasSearchTerm() {
@@ -36,9 +38,9 @@ class SearchMixin<FItem> {
 
     get suggestedFilters() {
         const suggestions: SearchRuleSuggestion[] = [];
-        const activeRule = this.rule;
+        const activeRule = this.activeRule;
         if (this.hasSearchTerm && activeRule?.suggestFiltersFrom) {
-            const allFilterRules = this.#deps.getRuleBook().rules.filter(isFilterRuleDefinitionWithHydratedOptions);
+            const allFilterRules = Object.values(this.#deps.getRuleBook().rules.filter);
             const ruleSourceAsArray = Array.isArray(activeRule.suggestFiltersFrom) ? activeRule.suggestFiltersFrom : [activeRule.suggestFiltersFrom];
             const ruleHaystack = ruleSourceAsArray.map((identifier) => {
                 const rule = allFilterRules.find((row) => {
@@ -48,7 +50,7 @@ class SearchMixin<FItem> {
                     return identifier.id === row.id;
                 });
                 if (rule === undefined) {
-                    throw new FinderError(ERRORS.RULE_NOT_FOUND, { rule });
+                    throw new FinderError(ERROR_LOCALE.RULE_NOT_FOUND, { rule });
                 }
                 return rule;
             });
@@ -91,14 +93,19 @@ class SearchMixin<FItem> {
         return suggestions;
     }
 
+    isRuleActive(identifier: RuleIdentifier) {
+        const rule = this.#deps.getRuleBook().get(identifier);
+        return rule.id === this.activeRule?.id;
+    }
+
     setSearchTerm(value: string) {
-        const rule = this.rule;
+        const rule = this.activeRule;
         if (!rule) {
-            throw new FinderError(ERRORS.NO_SEARCH_RULE_SET);
+            throw new FinderError(ERROR_LOCALE.NO_SEARCH_RULE_SET);
         }
 
         if (typeof value !== "string") {
-            throw new FinderError(ERRORS.INVALID_SEARCH_TERM_TYPE);
+            throw new FinderError(ERROR_LOCALE.INVALID_SEARCH_TERM_TYPE);
         }
 
         if (this.#deps.isDisabled()) {
@@ -115,7 +122,7 @@ class SearchMixin<FItem> {
 
         this.#deps.debouncer(rule, () => {
             this.#deps.touch({
-                source: EVENT_SOURCE.SEARCH,
+                source: "search",
                 event: EVENTS.SET_SEARCH_TERM,
                 current: value,
                 initial: previousValue,
@@ -131,28 +138,36 @@ class SearchMixin<FItem> {
         const previousValue = this.searchTerm;
         this.searchTerm = "";
         this.#deps.touch({
-            source: EVENT_SOURCE.SEARCH,
+            source: "search",
             event: EVENTS.RESET_SEARCH_TERM,
             current: "",
             initial: previousValue,
-            rule: this.rule,
+            rule: this.activeRule,
         });
     }
 
     serialize(): SerializedSearchMixin {
         return {
             searchTerm: this.searchTerm,
-            rule: this.rule,
+            rule: this.activeRule,
         };
     }
 
     test(searchTerm: string, isAdditive = false) {
-        return this.#deps.testItems({ search: { searchTerm, rule: this.rule } }, isAdditive);
+        return this.#deps.testItems(
+            {
+                search: {
+                    searchTerm,
+                    rule: this.activeRule,
+                },
+            },
+            isAdditive,
+        );
     }
 
     get api() {
         return {
-            rule: this.rule,
+            activeRule: this.activeRule,
             searchTerm: this.searchTerm,
             suggestedFilters: this.suggestedFilters,
             hasSearchTerm: this.hasSearchTerm,
@@ -165,7 +180,7 @@ class SearchMixin<FItem> {
 
     static process<FItem>(options: SerializedSearchMixin, items: FItem[], context: unknown) {
         if (options.rule === undefined) {
-            throw new FinderError(ERRORS.NO_SEARCH_RULE_SET);
+            throw new FinderError(ERROR_LOCALE.NO_SEARCH_RULE_SET);
         }
         if (options.searchTerm === "") {
             return items;
