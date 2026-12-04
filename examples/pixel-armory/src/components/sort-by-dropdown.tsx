@@ -6,7 +6,7 @@ function SortByDropdown() {
         <label>
             Sort by:
             <select value={finder.sortBy.activeRule?.id} onChange={(e) => finder.sortBy.set(e.currentTarget.value)}>
-                {finder.sortBy.rules.map((option) => {
+                {Object.values(finder.sortBy.rules).map((option) => {
                     return (
                         <option value={option.id} key={option.label}>
                             {option.label}

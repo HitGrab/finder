@@ -2,7 +2,7 @@ import { useFinder } from "@hitgrab/finder";
 
 export function BrandFilterControls() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("brand");
+    const rule = finder.filters.rules.brand;
 
     const optionMatches = finder.filters.testRuleOptions(rule);
 
