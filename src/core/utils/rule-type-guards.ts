@@ -75,7 +75,3 @@ export function transformFilterToMultiple<FItem, FValue, FContext = any>(filter:
     delete composedFilter.boolean;
     return { ...composedFilter, multiple: true } as FilterRuleWithMultipleValues<FItem, FValue, FContext>;
 }
-
-export function isRuleDictionary(value: unknown): value is RuleDictionary {
-    return value !== null && typeof value === "object" && ["search", "filter", "sortBy", "groupBy"].some((group) => Object.keys(value).includes(group));
-}

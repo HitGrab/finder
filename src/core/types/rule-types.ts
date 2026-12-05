@@ -44,7 +44,7 @@ export interface FilterRuleDefinition<FItem = any, FValue = any, FContext = any>
     strictOptions?: boolean;
     multiple?: boolean;
     boolean?: boolean;
-    options?: FilterOption<FValue>[] | ((options: { items: FItem[]; context: FContext }) => FilterOption<FValue>[]);
+    options?: StableFilterOption<FValue>[] | ((options: { items: FItem[]; context: FContext }) => StableFilterOption<FValue>[]);
     defaultValue?: any;
 }
 
@@ -73,7 +73,7 @@ export interface FilterRuleWithMultipleValues<FItem = any, FValue = any, FContex
  * A hydrated filter has rendered any option generator functions, and narrowed ambiguous properties from FilterRule.
  */
 export interface HydratedFilterRuleDefinition<FItem = any, FValue = any, FContext = any> extends FilterRuleDefinition<FItem, FValue, FContext> {
-    options?: FilterOption<FValue>[];
+    options?: StableFilterOption<FValue>[];
     multiple: boolean;
     boolean: boolean;
     required: boolean;
