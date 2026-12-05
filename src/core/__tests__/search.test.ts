@@ -4,7 +4,7 @@ import { filterRule, groupByRule, searchRule, sortByRule } from "../utils/rule-t
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 import { WARNING_LOCALE } from "../errors/warning-locale";
-import { finderRuleset } from "@hitgrab/finder";
+import { finderRuleset } from "../rules/dictionary";
 
 describe("Search", () => {
     test("Default behaviour if no rule is set", () => {
@@ -68,7 +68,7 @@ describe("Search", () => {
     });
 
     test("Ignores invalid initialSearchTerm", () => {
-        const rules = finderRuleset([]);
+        const rules = finderRuleset<MockObjectItem>([]);
 
         const consoleMock = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 

@@ -5,7 +5,7 @@ import { MockObjectItem } from "./test-types";
 import { FinderCore } from "../finder-core";
 import { HydratedFilterRuleDefinition } from "../types/rule-types";
 import { WARNING_LOCALE } from "../errors/warning-locale";
-import { finderRuleset } from "@hitgrab/finder";
+import { finderRuleset } from "../rules/dictionary";
 
 describe("Filters", () => {
     test("Boolean filter", () => {

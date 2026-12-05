@@ -1,10 +1,12 @@
-import { FilterRuleDefinition, RuleDefinition } from "@hitgrab/finder";
 import {
+    FilterRuleDefinition,
+    FilterRuleUnion,
     FilterRuleWithBooleanValue,
     FilterRuleWithMultipleValues,
     FilterRuleWithSingleValue,
     GroupByRuleDefinition,
     HydratedFilterRuleDefinition,
+    RuleDefinition,
     RuleDictionary,
     RuleIdentifier,
     SearchRuleDefinition,
@@ -12,8 +14,6 @@ import {
     StableFilterOption,
 } from "../types/rule-types";
 import { ERROR_LOCALE } from "../errors/error-locale";
-
-type FilterRuleUnion<FItem> = FilterRuleWithSingleValue<FItem> | FilterRuleWithMultipleValues<FItem> | FilterRuleWithBooleanValue<FItem>;
 
 function isValidObject(value: unknown): value is RuleDefinition {
     return value !== null && typeof value === "object";

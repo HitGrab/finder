@@ -16,7 +16,7 @@ export class EffectBook<FItem, FContext> {
         this.effects = this.#definitions.map((effect) => {
             const rules = typeof effect.rules === "function" ? effect.rules(items, context) : effect.rules;
             const rulesAsArray = Array.isArray(rules) ? rules : [rules];
-            return { ...effect, rules: rulesAsArray, _isHydrated: true } as HydratedRuleEffect;
+            return { ...effect, rules: rulesAsArray } as HydratedRuleEffect;
         });
     }
 

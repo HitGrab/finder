@@ -44,7 +44,7 @@ export interface FilterRuleDefinition<FItem = any, FValue = any, FContext = any>
     strictOptions?: boolean;
     multiple?: boolean;
     boolean?: boolean;
-    options?: StableFilterOption<FValue>[] | ((options: { items: FItem[]; context: FContext }) => StableFilterOption<FValue>[]);
+    options?: FilterOption<FValue>[] | ((options: { items: FItem[]; context: FContext }) => FilterOption<FValue>[]);
     defaultValue?: any;
 }
 
@@ -77,7 +77,6 @@ export interface HydratedFilterRuleDefinition<FItem = any, FValue = any, FContex
     multiple: boolean;
     boolean: boolean;
     required: boolean;
-    _isHydrated: true;
 }
 
 export interface SortByRuleDefinition<FItem = any, FContext = any> extends Rule {
@@ -149,3 +148,5 @@ export interface HydratedRuleDictionary<FItem = any, FContext = any> {
 }
 
 export type RuleIdentifier = string | { id: string };
+
+export type FilterRuleUnion<FItem> = FilterRuleWithSingleValue<FItem> | FilterRuleWithMultipleValues<FItem> | FilterRuleWithBooleanValue<FItem>;

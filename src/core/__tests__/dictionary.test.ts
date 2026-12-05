@@ -18,6 +18,7 @@ describe("Dictionary", () => {
                 sortFn: (item) => item.daysUntilExpiryDate,
             },
         ]);
+
         expect(Object.keys(rules)).toEqual(["search", "filter", "sortBy", "groupBy"]);
         expect(rules.filter.filter_name?.id).toEqual("filter_name");
     });

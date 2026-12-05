@@ -1,4 +1,4 @@
-import { finderRuleset } from "@hitgrab/finder";
+import { finderRuleset } from "../..";
 import { WARNING_LOCALE } from "../errors/warning-locale";
 import { FinderCore } from "../finder-core";
 import { sortByRule } from "../utils/rule-type-guards";
