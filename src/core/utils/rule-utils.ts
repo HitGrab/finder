@@ -9,6 +9,7 @@ import {
     RuleIdentifier,
     SearchRuleDefinition,
     SortByRuleDefinition,
+    StableFilterOption,
 } from "../types/rule-types";
 import { ERROR_LOCALE } from "../errors/error-locale";
 
@@ -64,4 +65,10 @@ export function findOrFail<T extends RuleDefinition>(ruleGroup: Record<string, T
         throw new Error(ERROR_LOCALE.RULE_NOT_FOUND);
     }
     return rule;
+}
+
+export function resolveFilterOptionIdentifier(optionOrValue: any | StableFilterOption) {
+    return typeof optionOrValue === "object" && optionOrValue !== null && "_finderOption" in optionOrValue && "value" in optionOrValue
+        ? optionOrValue.value
+        : optionOrValue;
 }

@@ -1,3 +1,4 @@
+import { FINDER_OPTION_SYMBOL } from "../core-constants";
 import { ERROR_LOCALE } from "../errors/error-locale";
 import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, HydratedRuleDictionary, RuleDefinition, RuleDictionary } from "../types/rule-types";
@@ -17,6 +18,11 @@ export class RuleBook<FItem = any, FContext = any> {
             ...BLANK_DICTIONARY,
             search: this.#referenceDictionary.search,
             filter: Object.entries(this.#referenceDictionary.filter).reduce<Record<string, HydratedFilterRuleDefinition>>((acc, [id, rule]) => {
+                const options = typeof rule.options === "function" ? rule.options({ items, context }) : rule.options;
+                const stableOptions = options?.map((option) => ({
+                    ...option,
+                    _finderOption: FINDER_OPTION_SYMBOL,
+                }));
                 acc[id] = {
                     ...rule,
                     _isHydrated: true,
@@ -24,7 +30,7 @@ export class RuleBook<FItem = any, FContext = any> {
                     multiple: !!rule.multiple,
                     strictOptions: rule.strictOptions ?? true,
                     required: !!rule.required,
-                    options: typeof rule.options === "function" ? rule.options({ items, context }) : rule.options,
+                    options: stableOptions,
                 };
                 return acc;
             }, {}),

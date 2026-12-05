@@ -241,7 +241,7 @@ describe("Search", () => {
         const finder = new FinderCore(objectItems, { rules });
         finder.search.setSearchTerm("apple");
         expect(finder.search.suggestedFilters[0]?.rule.id).toBe(storeFilter.id);
-        expect(finder.search.suggestedFilters[0]?.optionMatches).toEqual([
+        expect(finder.search.suggestedFilters[0]?.optionMatches).toMatchObject([
             {
                 label: "Anna's Applesauce",
                 value: "applesauce",

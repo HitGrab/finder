@@ -105,7 +105,7 @@ interface BooleanFilterControlProps {
 }
 function BooleanFilterControl({ ruleId }: BooleanFilterControlProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const isChecked = finder.filters.has(rule);
     return (
         <label>
@@ -120,7 +120,7 @@ interface SingleValueControlProps {
 }
 function SingleValueControl({ ruleId }: SingleValueControlProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const ruleValue = finder.filters.get(rule);
     const options = rule.options ?? [];
     const composedOptions = rule.required ? options : [{ value: undefined, label: "All" }, ...options];
@@ -150,7 +150,7 @@ interface MultipleFilterControlProps {
 }
 function MultipleFilterControl({ ruleId }: MultipleFilterControlProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     return (
         <ul>
             {rule.options?.map((option) => {
@@ -172,7 +172,7 @@ function RadioSortBy() {
     const finder = useFinder();
     return (
         <ul>
-            {finder.sortBy.rules.map((rule) => {
+            {Object.values(finder.sortBy.rules).map((rule) => {
                 const isChecked = finder.sortBy.activeRule === rule;
                 return (
                     <li key={rule.id}>

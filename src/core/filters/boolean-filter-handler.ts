@@ -1,6 +1,6 @@
 import { ERROR_LOCALE } from "../errors/error-locale";
 import { FinderError } from "../errors/finder-error";
-import { HydratedFilterRuleDefinition, FilterRuleWithBooleanValue } from "../types/rule-types";
+import { HydratedFilterRuleDefinition, FilterRuleWithBooleanValue, StableFilterOption } from "../types/rule-types";
 
 export function BooleanFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithBooleanValue) {
     return {
@@ -33,21 +33,21 @@ export function BooleanFilterHandler(definition: HydratedFilterRuleDefinition & 
             return this.parse(value);
         },
 
-        toggle(value: unknown, optionValue?: any) {
-            if (optionValue !== undefined) {
+        toggle<FValue>(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
+            if (optionOrValue !== undefined) {
                 throw new FinderError(ERROR_LOCALE.TOGGLING_BOOLEAN_FILTER_WITH_UNUSED_VALUE, { rule: definition, value });
             }
             const parsedValue = this.parse(value);
             return !parsedValue;
         },
 
-        add(value: unknown, optionValue: any) {
-            throw new FinderError(ERROR_LOCALE.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+        add(value: unknown, optionOrValue: any) {
+            throw new FinderError(ERROR_LOCALE.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionOrValue });
         },
 
-        delete(value: unknown, optionValue?: any) {
-            if (optionValue !== undefined) {
-                throw new FinderError(ERROR_LOCALE.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+        delete(value: unknown, optionOrValue?: any) {
+            if (optionOrValue !== undefined) {
+                throw new FinderError(ERROR_LOCALE.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionOrValue });
             }
             return undefined;
         },

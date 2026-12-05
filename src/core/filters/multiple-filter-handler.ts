@@ -1,6 +1,7 @@
 import { ERROR_LOCALE } from "../errors/error-locale";
 import { FinderError } from "../errors/finder-error";
-import { HydratedFilterRuleDefinition, FilterRuleWithMultipleValues } from "../types/rule-types";
+import { HydratedFilterRuleDefinition, FilterRuleWithMultipleValues, StableFilterOption } from "../types/rule-types";
+import { resolveFilterOptionIdentifier } from "../utils/rule-utils";
 
 export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithMultipleValues) {
     return {
@@ -36,29 +37,32 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
             throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
         },
 
-        has(value: unknown, optionValue?: any): boolean {
-            let composedValue = this.parse(value);
+        has<FValue>(value: unknown, optionOrValue?: FValue | StableFilterOption<FValue>): boolean {
+            const parsedValue = this.parse(value);
 
-            if (optionValue === undefined) {
+            if (Array.isArray(parsedValue)) {
                 // test if any value is set
-                return Array.isArray(composedValue) && composedValue.length > 0;
-            } else if (Array.isArray(optionValue)) {
+                if (optionOrValue === undefined) {
+                    return parsedValue.length > 0;
+                }
+
                 // if an array was passed, recursively ensure every requirement is met
-                return optionValue.every((optionIdentifier) => this.has(definition, optionIdentifier));
+                if (Array.isArray(optionOrValue)) {
+                    return optionOrValue.every((row) => {
+                        return parsedValue.includes(resolveFilterOptionIdentifier(row));
+                    });
+                }
+
+                const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+                return parsedValue.some((row) => row === optionValue);
             }
 
-            // test a single option
-            const optionToTest = definition.options?.find((option) => {
-                if (typeof optionValue === "object" && "value" in optionValue) {
-                    return option.value === optionValue.value;
-                }
-                return option.value === optionValue;
-            });
-            return Array.isArray(composedValue) && optionToTest !== undefined && composedValue.includes(optionToTest.value);
+            return parsedValue === resolveFilterOptionIdentifier(optionOrValue);
         },
 
-        toggle(value: unknown, optionValue?: any) {
+        toggle<FValue>(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
             const parsedValue = this.parse(value);
+            const optionValue = resolveFilterOptionIdentifier(optionOrValue);
 
             if (Array.isArray(parsedValue) === false) {
                 throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value: parsedValue });
@@ -70,77 +74,44 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
                 throw new FinderError(ERROR_LOCALE.TOGGLING_OPTION_ON_RULE_WITH_NO_OPTIONS, { rule: definition, optionValue });
             }
 
-            const optionToToggle = definition.options.find((option) => {
-                if (typeof optionValue === "object" && "value" in optionValue) {
-                    return option.value === optionValue.value;
-                }
-                return option.value === optionValue;
-            });
-            if (optionToToggle === undefined) {
-                throw new FinderError(ERROR_LOCALE.TOGGLING_OPTION_THAT_DOES_NOT_EXIST, { rule: definition, optionValue });
+            if (parsedValue.includes(optionValue)) {
+                return [...parsedValue.filter((row) => row !== optionValue)];
             }
 
-            if (parsedValue.includes(optionToToggle.value)) {
-                return [...parsedValue.filter((row) => row !== optionToToggle.value)];
-            }
-
-            return [...parsedValue, optionToToggle.value];
-        },
-
-        add(value: unknown, optionValue: any) {
-            const parsedValue = this.parse(value);
-            if (optionValue === undefined) {
-                throw new FinderError(ERROR_LOCALE.ADDING_OPTION_TO_MULTIPLE_FILTER_WITHOUT_OPTION_VALUE, { rule: definition, optionValue });
-            }
-
-            // check if the passed optionValue lines up with a predefined option
-            const optionToToggle = definition.options?.find((option) => {
-                if (typeof optionValue === "object" && "value" in optionValue) {
-                    return option.value === optionValue.value;
-                }
-                return option.value === optionValue;
-            });
-
-            if (optionToToggle !== undefined) {
-                if (parsedValue.includes(optionToToggle.value) === false) {
-                    return [...parsedValue, optionToToggle.value];
-                }
-                return parsedValue;
-            }
-
-            // otherwise, add blind and hope for the best!
             return [...parsedValue, optionValue];
         },
 
-        delete(value: unknown, optionValue?: any) {
-            if (optionValue === undefined) {
+        add(value: unknown, optionOrValue: any) {
+            const parsedValue = this.parse(value);
+            const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+
+            if (optionOrValue === undefined) {
+                throw new FinderError(ERROR_LOCALE.ADDING_OPTION_TO_MULTIPLE_FILTER_WITHOUT_OPTION_VALUE, { rule: definition, optionValue });
+            }
+
+            // don't duplicate entries
+            if (parsedValue.includes(optionValue)) {
+                return parsedValue;
+            }
+            return [...parsedValue, optionValue];
+        },
+
+        delete(value: unknown, optionOrValue?: any) {
+            if (optionOrValue === undefined) {
                 return undefined;
             }
 
-            const parsedValue = this.parse(value);
-
-            // check if the passed optionValue lines up with a predefined option
-            const optionToToggle = definition.options?.find((option) => {
-                if (typeof optionValue === "object" && "value" in optionValue) {
-                    return option.value === optionValue.value;
-                }
-                return option.value === optionValue;
-            });
-
-            if (optionToToggle !== undefined && parsedValue.includes(optionToToggle.value)) {
-                return parsedValue.filter((value) => value !== optionToToggle.value);
-            }
-
-            // otherwise, delete blind and hope for the best!
-            return parsedValue.filter((row) => row !== optionValue);
+            const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+            return this.parse(value).filter((row) => row !== optionValue);
         },
 
         isActive(value: unknown) {
+            const parsedValue = this.parse(value);
             if (definition.required) {
                 return true;
             }
 
-            return this.parse(value).length > 0;
+            return parsedValue.length > 0;
         },
 
         isMatch(item: any, value: unknown, context: unknown) {

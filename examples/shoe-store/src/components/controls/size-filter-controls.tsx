@@ -10,8 +10,8 @@ export function SizeFilterControls() {
                 return (
                     <button
                         type="button"
-                        className={finder.filters.has(rule, option) ? "selected" : undefined}
-                        onClick={() => finder.filters.toggle(rule, option)}
+                        className={finder.filters.has(rule, option.value) ? "selected" : undefined}
+                        onClick={() => finder.filters.toggle(rule, option.value)}
                         key={option.value}
                     >
                         {option.label}

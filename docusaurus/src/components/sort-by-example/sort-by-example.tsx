@@ -99,7 +99,7 @@ function SortByControl() {
     const finder = useFinder();
     return (
         <div className="button-group button-group--block">
-            {finder.sortBy.rules.map((rule) => {
+            {Object.values(finder.sortBy.rules).map((rule) => {
                 const isChecked = finder.sortBy.activeRule === rule;
                 return (
                     <button

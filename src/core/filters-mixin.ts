@@ -1,7 +1,7 @@
-import { AnyFilterRuleDefinition, FilterOption, FilterTestOptions, FilterTestRuleOptions } from "./types/rule-types";
+import { AnyFilterRuleDefinition, FilterTestOptions, FilterTestRuleOptions, StableFilterOption } from "./types/rule-types";
 import { MixinInjectedDependencies, SerializedFiltersMixin } from "./types/core-types";
-import { uniqBy } from "lodash";
-import { findOrFail } from "./utils/rule-utils";
+import { isEqual, uniqBy } from "lodash";
+import { findOrFail, resolveFilterOptionIdentifier } from "./utils/rule-utils";
 import { makeFilterHandler } from "./filters/filter-handler-factory";
 import { EVENTS } from "./events/event-constants";
 import { FinderError } from "./errors/finder-error";
@@ -35,7 +35,7 @@ class FiltersMixin {
         this.#deps = deps;
     }
 
-    set<FValue>(identifier: FilterIdentifier<FValue>, value?: FValue | FValue[]): void {
+    set<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: (FValue | StableFilterOption<FValue>) | (FValue | StableFilterOption<FValue>)[]): void {
         // early exit
         if (this.#deps.isDisabled()) {
             return;
@@ -45,35 +45,40 @@ class FiltersMixin {
         const previousValue = this.get(identifier);
 
         // empty strings are treated as if a filter is being deleted.
-        const isFilterBeingReset = (typeof value === "string" && value.trim() === "") || value === undefined || value === null;
-        const transformedFilterValue = isFilterBeingReset ? undefined : value;
+        const isFilterBeingReset = (typeof optionOrValue === "string" && optionOrValue.trim() === "") || optionOrValue === undefined || optionOrValue === null;
 
-        // if the filter value is blank or undefined, the user is removing this filter so we don't need to validate it.
-        if (isFilterBeingReset === false) {
-            // ensure we have valid data
-            makeFilterHandler(rule).validate(transformedFilterValue);
-        }
-
-        // early exit if nothing changed
-        if (this.#rawValues.has(rule.id) && this.#rawValues.get(rule.id) === transformedFilterValue) {
-            return;
-        }
+        const valueOrValueArray = Array.isArray(optionOrValue)
+            ? optionOrValue.map(resolveFilterOptionIdentifier)
+            : resolveFilterOptionIdentifier(optionOrValue);
 
         this.#deps.debouncer(rule, () => {
+            // if the filter value is blank or undefined, the user is removing this filter so we don't need to validate it.
+            if (isFilterBeingReset) {
+                this.#rawValues.delete(rule.id);
+                return;
+            }
+
+            // ensure we have valid data
+            makeFilterHandler(rule).validate(valueOrValueArray);
+
+            // early exit if nothing changed
+            if (this.#rawValues.has(rule.id) && isEqual(this.#rawValues.get(rule.id), valueOrValueArray)) {
+                return;
+            }
+
             const initialValue = makeFilterHandler(rule).parse(this.#initialValues.get(rule.id));
-            const isResetToInitialValue =
-                initialValue !== undefined && transformedFilterValue === makeFilterHandler(rule).parse(this.#initialValues.get(rule.id));
-            const isResetToDefaultValue = transformedFilterValue === rule.defaultValue;
+            const isResetToInitialValue = isEqual(valueOrValueArray, initialValue);
+            const isResetToDefaultValue = isEqual(valueOrValueArray, rule.defaultValue);
 
             if (isResetToInitialValue || isResetToDefaultValue) {
                 this.#rawValues.delete(rule.id);
             } else {
-                this.#rawValues.set(rule.id, transformedFilterValue);
+                this.#rawValues.set(rule.id, valueOrValueArray);
             }
             this.#deps.touch({
                 source: "filter",
                 event: EVENTS.SET_FILTER,
-                current: transformedFilterValue,
+                current: valueOrValueArray,
                 initial: previousValue,
                 rule,
             });
@@ -84,34 +89,34 @@ class FiltersMixin {
         return Object.values(this.#deps.getRuleBook().rules.filter).filter((rule) => makeFilterHandler(rule).isActive(this.#rawValues.get(rule.id)));
     }
 
-    get(identifier: FilterIdentifier) {
+    get<FValue>(identifier: FilterIdentifier<FValue>) {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
         return makeFilterHandler(rule).parse(value);
     }
 
-    has(identifier: FilterIdentifier, optionValue?: any): boolean {
+    has<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>): boolean {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        return makeFilterHandler(rule).has(value, optionValue);
+        return makeFilterHandler(rule).has(value, optionOrValue);
     }
 
-    add<FValue>(identifier: FilterIdentifier<FValue>, optionValue?: FValue | FilterOption<FValue>): void {
+    add<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue: FValue | StableFilterOption<FValue>): void {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        this.set(rule, makeFilterHandler(rule).add(value, optionValue));
+        this.set(rule, makeFilterHandler(rule).add(value, optionOrValue));
     }
 
-    delete<FValue>(identifier: FilterIdentifier<FValue>, optionValue?: FValue | FilterOption<FValue>): void {
+    delete<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>): void {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        this.set(rule, makeFilterHandler(rule).delete(value, optionValue));
+        this.set(rule, makeFilterHandler(rule).delete(value, optionOrValue));
     }
 
-    toggle<FValue>(identifier: FilterIdentifier<FValue>, optionValue?: FValue | FilterOption<FValue>): void {
+    toggle<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>): void {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        this.set(rule, makeFilterHandler(rule).toggle(value, optionValue, !!rule.required));
+        this.set(rule, makeFilterHandler(rule).toggle(value, optionOrValue, !!rule.required));
     }
 
     reset() {
@@ -165,14 +170,14 @@ class FiltersMixin {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
 
         if (rule.boolean) {
-            const resultMap = new Map<FilterOption | boolean, any[]>();
+            const resultMap = new Map<boolean, any[]>();
             resultMap.set(true, this.testRule({ rule, value: true }));
             resultMap.set(false, this.testRule({ rule, value: false }));
             return resultMap;
         }
 
         if (Array.isArray(rule.options)) {
-            const resultMap = new Map<FilterOption | boolean, any[]>();
+            const resultMap = new Map<any, any[]>();
             rule.options.forEach((option) => {
                 let transformedOptionValue;
 
@@ -182,7 +187,14 @@ class FiltersMixin {
                     transformedOptionValue = option.value;
                 }
 
-                resultMap.set(option, this.testRule({ rule: rule, value: transformedOptionValue, isAdditive }));
+                resultMap.set(
+                    option.value,
+                    this.testRule({
+                        rule: rule,
+                        value: transformedOptionValue,
+                        isAdditive,
+                    }),
+                );
             });
             return resultMap;
         }
@@ -194,7 +206,8 @@ class FiltersMixin {
     // return all filter values with default options and type casts applied.
     get values() {
         return Object.values(this.#deps.getRuleBook().rules.filter).reduce<Record<string, any>>((acc, rule) => {
-            acc[rule.id] = this.get(rule);
+            const value = this.#rawValues.get(rule.id);
+            acc[rule.id] = makeFilterHandler(rule).parse(value);
             return acc;
         }, {});
     }

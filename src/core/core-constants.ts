@@ -7,3 +7,5 @@ export const STATUS = {
     ITEMS: "items",
     NO_MATCHES: "noMatches",
 } as const satisfies Record<string, FinderStatus>;
+
+export const FINDER_OPTION_SYMBOL = Symbol("option");

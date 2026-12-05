@@ -106,7 +106,7 @@ interface DropdownFilterProps {
 }
 function DropdownFilter({ ruleId }: DropdownFilterProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const hasValue = finder.filters.has(ruleId);
     const ruleValue = finder.filters.get(rule);
     const options = rule.options ?? [];

@@ -108,12 +108,12 @@ declare class FinderCore<FItem = any, FContext = any> {
     rules: Record<string, HydratedFilterRuleDefinition<any, any, any>>;
     activeRules: HydratedFilterRuleDefinition<any, any, any>[];
     isActive: (identifier: string | AnyFilterRuleDefinition<any, never>) => boolean;
-    get: (identifier: string | AnyFilterRuleDefinition<any, never>) => any;
-    add: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue | FilterOption<FValue>) => void;
-    has: (identifier: string | AnyFilterRuleDefinition<any, never>, optionValue?: any) => boolean;
-    toggle: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue | FilterOption<FValue>) => void;
+    get: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>) => any;
+    add: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue: FValue) => void;
+    has: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue) => boolean;
+    toggle: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue) => void;
     set: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, value?: FValue | FValue[]) => void;
-    delete: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue | FilterOption<FValue>) => void;
+    delete: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue) => void;
     reset: () => void;
     test: (options: FilterTestOptions) => any[];
     testRule: ({ rule: identifier, value, ...options }: FilterTestRuleOptions) => any[];

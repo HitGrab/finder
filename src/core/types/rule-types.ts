@@ -1,3 +1,4 @@
+import { FINDER_OPTION_SYMBOL } from "../core-constants";
 import { FinderCore } from "../finder-core";
 import { FinderResultGroup, SortDirection } from "./core-types";
 
@@ -31,6 +32,10 @@ export interface FilterOption<FValue = any> {
     label?: string;
     value: FValue;
     disabled?: boolean;
+}
+
+export interface StableFilterOption<FValue = any> extends FilterOption<FValue> {
+    _finderOption: typeof FINDER_OPTION_SYMBOL;
 }
 
 export interface FilterRuleDefinition<FItem = any, FValue = any, FContext = any> extends Rule {

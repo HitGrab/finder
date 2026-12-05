@@ -132,7 +132,7 @@ function GroupByControl() {
     const finder = useFinder();
     return (
         <div className="button-group button-group--block">
-            {finder.groupBy.rules.map((rule) => {
+            {Object.values(finder.groupBy.rules).map((rule) => {
                 const isChecked = finder.groupBy.activeRule?.id === rule.id;
                 return (
                     <button

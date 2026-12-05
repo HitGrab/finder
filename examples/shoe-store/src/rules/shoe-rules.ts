@@ -20,6 +20,7 @@ export const rules = finderRuleset<Shoe>([
         label: "Price",
         multiple: true,
         filterFn: (item, [min, max]) => item.price >= min && item.price <= max,
+        strictOptions: false,
         options: [
             {
                 label: "$50-99",

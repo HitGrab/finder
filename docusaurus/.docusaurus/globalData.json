@@ -101,8 +101,8 @@
               "sidebar": "tutorialSidebar"
             },
             {
-              "id": "reference/react-components/finder-content",
-              "path": "/finder/reference/react-components/finder-content",
+              "id": "reference/react-components/finder-outlet",
+              "path": "/finder/reference/react-components/finder-outlet",
               "sidebar": "tutorialSidebar"
             },
             {
