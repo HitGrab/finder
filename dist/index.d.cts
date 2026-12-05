@@ -432,10 +432,6 @@ declare class StringMatchTester {
 }
 //#endregion
 //#region src/core/utils/rule-type-guards.d.ts
-/**
- * Enforce structure for an array of rule of mixed types.
- */
-declare function finderRuleset<FItem, FContext = any>(rules: RuleDefinition<FItem, FContext>[]): RuleDefinition<FItem, FContext>[];
 declare function searchRule<FItem, FContext = any>(rule: SearchRuleDefinition<FItem, FContext>): SearchRuleDefinition<FItem, FContext>;
 declare function filterRule<FItem, FValue = any, FContext = any, T = FilterRuleWithMultipleValues<FItem, FValue, FContext>>(rule: T): FilterRuleWithMultipleValues<FItem, FValue>;
 declare function filterRule<FItem, FValue = boolean, FContext = any, T = FilterRuleWithBooleanValue<FItem, FValue, FContext>>(rule: T): FilterRuleWithBooleanValue<FItem, FValue>;
@@ -446,6 +442,12 @@ declare function ruleEffect<FItem = any, FContext = any>(rules: string | RuleDef
 declare function transformFilterToSingleValue<FItem, FValue, FContext = any>(filter: AnyFilterRuleDefinition<FItem, FValue>): FilterRuleWithMultipleValues<FItem, FValue, FContext>;
 declare function transformFilterToBoolean<FItem, FValue, FContext = any>(filter: AnyFilterRuleDefinition<FItem, FValue>): FilterRuleWithBooleanValue<FItem, boolean, FContext>;
 declare function transformFilterToMultiple<FItem, FValue, FContext = any>(filter: AnyFilterRuleDefinition<FItem, FValue>): FilterRuleWithMultipleValues<FItem, FValue, FContext>;
+//#endregion
+//#region src/core/rules/dictionary.d.ts
+/**
+ * Enforce structure for an array of rule of mixed types.
+ */
+declare function finderRuleset<FItem, FContext = any>(rules?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary>): RuleDictionary<FItem, FContext>;
 //#endregion
 //#region src/react/hooks/use-finder.d.ts
 declare function useFinder<FItem = any, FContext = undefined>(): FinderCore<FItem, FContext>;

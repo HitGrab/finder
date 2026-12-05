@@ -1,6 +1,7 @@
+import { finderRuleset } from "@hitgrab/finder";
 import { WARNING_LOCALE } from "../errors/warning-locale";
 import { FinderCore } from "../finder-core";
-import { finderRuleset, sortByRule } from "../utils/rule-type-guards";
+import { sortByRule } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 

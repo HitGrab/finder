@@ -13,13 +13,6 @@ import {
     RuleDictionary,
 } from "../types/rule-types";
 
-/**
- * Enforce structure for an array of rule of mixed types.
- */
-export function finderRuleset<FItem, FContext = any>(rules: RuleDefinition<FItem, FContext>[]) {
-    return rules;
-}
-
 export function searchRule<FItem, FContext = any>(rule: SearchRuleDefinition<FItem, FContext>) {
     return rule;
 }

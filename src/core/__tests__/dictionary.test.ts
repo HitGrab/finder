@@ -1,11 +1,11 @@
 import { FinderCore } from "../finder-core";
-import { finderDictionary } from "../rules/dictionary";
+import { finderRuleset } from "../rules/dictionary";
 import { objectItems } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 
 describe("Dictionary", () => {
     test("Dictionary factory", () => {
-        const rules = finderDictionary<MockObjectItem>([
+        const rules = finderRuleset<MockObjectItem>([
             {
                 searchFn: (item) => item.name,
             },
@@ -23,7 +23,7 @@ describe("Dictionary", () => {
     });
 
     test("Finder accepts dictionaries", () => {
-        const rules = finderDictionary([
+        const rules = finderRuleset([
             {
                 id: "rule_one",
                 filterFn: () => true,

@@ -50,7 +50,7 @@ interface CheckboxFilterProps {
 }
 function CheckboxFilter({ rule }: CheckboxFilterProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(rule);
+    const rule = finder.getRule(rule);
 
     if (rule.multiple) {
         return (

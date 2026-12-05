@@ -1,10 +1,11 @@
 import { range } from "lodash";
-import { filterRule, finderRuleset, transformFilterToMultiple } from "../utils/rule-type-guards";
+import { filterRule, transformFilterToMultiple } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 import { FinderCore } from "../finder-core";
 import { HydratedFilterRuleDefinition } from "../types/rule-types";
 import { WARNING_LOCALE } from "../errors/warning-locale";
+import { finderRuleset } from "@hitgrab/finder";
 
 describe("Filters", () => {
     test("Boolean filter", () => {

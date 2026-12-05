@@ -2,14 +2,14 @@ import { FINDER_OPTION_SYMBOL } from "../core-constants";
 import { ERROR_LOCALE } from "../errors/error-locale";
 import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, HydratedRuleDictionary, RuleDefinition, RuleDictionary } from "../types/rule-types";
-import { finderDictionary, BLANK_DICTIONARY } from "./dictionary";
+import { BLANK_DICTIONARY, finderRuleset } from "./dictionary";
 
 export class RuleBook<FItem = any, FContext = any> {
     #referenceDictionary: RuleDictionary;
     rules: HydratedRuleDictionary;
 
     constructor(definitions?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>) {
-        this.#referenceDictionary = finderDictionary(definitions);
+        this.#referenceDictionary = finderRuleset(definitions);
         this.rules = BLANK_DICTIONARY as HydratedRuleDictionary;
     }
 
@@ -69,7 +69,7 @@ export class RuleBook<FItem = any, FContext = any> {
     }
 
     set(definitions: RuleDefinition[] | RuleDictionary) {
-        this.#referenceDictionary = Array.isArray(definitions) ? finderDictionary(definitions) : definitions;
+        this.#referenceDictionary = finderRuleset(definitions);
     }
 
     getReferenceDictionary() {

@@ -1,5 +1,6 @@
 import { FinderCore } from "../finder-core";
-import { filterRule, finderRuleset } from "../utils/rule-type-guards";
+import { finderRuleset } from "../rules/dictionary";
+import { filterRule } from "../utils/rule-type-guards";
 import { objectItems } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 

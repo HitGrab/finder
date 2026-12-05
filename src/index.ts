@@ -15,7 +15,6 @@ export type { FinderProps, FinderOutletProps, StringMatchSegmentProps } from "./
 export { StringMatchTester } from "./core/search/string-match-tester";
 
 export {
-    finderRuleset,
     searchRule,
     filterRule,
     sortByRule,
@@ -25,6 +24,7 @@ export {
     transformFilterToMultiple,
     transformFilterToBoolean,
 } from "./core/utils/rule-type-guards";
+export { finderRuleset } from "./core/rules/dictionary";
 export { useFinder } from "./react/hooks/use-finder";
 export { Finder } from "./react/components/finder";
 export { useFinderRef } from "./react/hooks/use-finder-ref";

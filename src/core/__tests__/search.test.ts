@@ -1,9 +1,10 @@
 import { range } from "lodash";
 import { FinderCore } from "../finder-core";
-import { filterRule, finderRuleset, groupByRule, searchRule, sortByRule } from "../utils/rule-type-guards";
+import { filterRule, groupByRule, searchRule, sortByRule } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 import { WARNING_LOCALE } from "../errors/warning-locale";
+import { finderRuleset } from "@hitgrab/finder";
 
 describe("Search", () => {
     test("Default behaviour if no rule is set", () => {

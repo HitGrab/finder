@@ -12,7 +12,10 @@ export const BLANK_DICTIONARY = {
     groupBy: {},
 };
 
-export function finderDictionary<FItem, FContext = any>(rules?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary>): RuleDictionary<FItem, FContext> {
+/**
+ * Enforce structure for an array of rule of mixed types.
+ */
+export function finderRuleset<FItem, FContext = any>(rules?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary>): RuleDictionary<FItem, FContext> {
     if (rules === undefined) {
         return BLANK_DICTIONARY;
     }
@@ -41,6 +44,11 @@ export function finderDictionary<FItem, FContext = any>(rules?: RuleDefinition<F
             sortBy: keyBy(rules?.filter(isSortByRuleDefinition), "id"),
             groupBy: keyBy(rules?.filter(isGroupByRuleDefinition), "id"),
         } as const satisfies RuleDictionary<FItem, FContext>;
+    }
+
+    // if all properties are instantiated, assume this is already a valid dictionary.
+    if ("search" in rules && "filter" in rules && "sortBy" in rules && "groupBy" in rules) {
+        return rules as RuleDictionary<FItem, FContext>;
     }
 
     return {

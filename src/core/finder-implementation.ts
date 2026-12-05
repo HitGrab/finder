@@ -15,7 +15,7 @@ import { EventEmitter } from "./event-emitter";
 import { RuleBook } from "./rules/rule-book";
 import { EffectBook } from "./events/effect-book";
 import { EVENTS } from "./events/event-constants";
-import { finderDictionary } from "./rules/dictionary";
+import { finderRuleset } from "./rules/dictionary";
 
 export class FinderImplementation<FItem, FContext = any> {
     #items: FItem[] | null | undefined;
@@ -372,7 +372,7 @@ export class FinderImplementation<FItem, FContext = any> {
     }
 
     setRules(definitions?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>) {
-        const dictionary = finderDictionary(definitions);
+        const dictionary = finderRuleset(definitions);
         if (isEqual(dictionary, this.ruleBook.getReferenceDictionary()) === false) {
             this.ruleBook.set(dictionary);
             this.ruleBook.hydrate(this.items, this.context);
