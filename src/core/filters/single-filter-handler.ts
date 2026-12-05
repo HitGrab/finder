@@ -3,7 +3,7 @@ import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, FilterRuleWithSingleValue, StableFilterOption } from "../types/rule-types";
 import { resolveFilterOptionIdentifier } from "../utils/rule-utils";
 
-export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithSingleValue) {
+export function SingleFilterHandler<FItem, FValue>(definition: HydratedFilterRuleDefinition<FItem, FValue> & FilterRuleWithSingleValue<FItem, FValue>) {
     return {
         validate(value: unknown) {
             if (definition.strictOptions && Array.isArray(definition.options)) {
@@ -27,21 +27,24 @@ export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & F
             return value;
         },
 
-        has<FValue>(value: unknown, optionOrValue?: FValue | StableFilterOption<FValue>): boolean {
+        has<FValue>(value: unknown, optionOrValue?: FValue | StableFilterOption<FValue>) {
             const parsedValue = this.parse(value);
 
-            if (optionOrValue === undefined) {
-                // test if any value is set
-                return parsedValue !== undefined;
+            // test a single option
+            if (optionOrValue !== undefined) {
+                const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+                return parsedValue === optionValue;
             }
 
-            const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+            // Undefined values and empty strings are considered inactive.
+            if (parsedValue === undefined || (typeof parsedValue === "string" && parsedValue.trim() === "")) {
+                return false;
+            }
 
-            // test a single option
-            return parsedValue === optionValue;
+            return true;
         },
 
-        toggle<FValue>(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined, isRequired: boolean) {
+        toggle(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined, isRequired: boolean) {
             const parsedValue = this.parse(value);
             const optionValue = resolveFilterOptionIdentifier(optionOrValue);
 
@@ -62,25 +65,7 @@ export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & F
             return undefined;
         },
 
-        isActive(value: unknown) {
-            const parsedValue = this.parse(value);
-
-            if (definition.required) {
-                return true;
-            }
-
-            if (parsedValue === undefined) {
-                return false;
-            }
-
-            // Empty strings are considered inactive.
-            if (typeof parsedValue === "string" && parsedValue.trim() === "") {
-                return false;
-            }
-            return true;
-        },
-
-        isMatch(item: unknown, value: unknown, context: unknown) {
+        isMatch(item: FItem, value: FValue, context: unknown) {
             return definition.filterFn(item, value, context);
         },
     };

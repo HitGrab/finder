@@ -102,6 +102,10 @@ class GroupByMixin<FItem> {
         this.set(rule);
     }
 
+    isRuleActive(identifier: RuleIdentifier) {
+        return this.activeRule === findOrFail(this.#deps.getRuleBook().rules.groupBy, identifier);
+    }
+
     reset() {
         this.setGroupSortDirection(undefined);
         this.set(undefined);

@@ -126,21 +126,6 @@
               "sidebar": "tutorialSidebar"
             },
             {
-              "id": "reference/rules/effects/index",
-              "path": "/finder/reference/rules/effects/",
-              "sidebar": "tutorialSidebar"
-            },
-            {
-              "id": "reference/rules/effects/rule-effects",
-              "path": "/finder/reference/rules/effects/rule-effects",
-              "sidebar": "tutorialSidebar"
-            },
-            {
-              "id": "reference/rules/effects/search-effects",
-              "path": "/finder/reference/rules/effects/search-effects",
-              "sidebar": "tutorialSidebar"
-            },
-            {
               "id": "reference/rules/filter-rule",
               "path": "/finder/reference/rules/filter-rule",
               "sidebar": "tutorialSidebar"
@@ -153,6 +138,11 @@
             {
               "id": "reference/rules/index",
               "path": "/finder/reference/rules/",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "reference/rules/rule-effects",
+              "path": "/finder/reference/rules/rule-effects",
               "sidebar": "tutorialSidebar"
             },
             {

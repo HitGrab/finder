@@ -3,7 +3,7 @@ import { FinderError } from "../errors/finder-error";
 import { HydratedFilterRuleDefinition, FilterRuleWithMultipleValues, StableFilterOption } from "../types/rule-types";
 import { resolveFilterOptionIdentifier } from "../utils/rule-utils";
 
-export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithMultipleValues) {
+export function MultipleFilterHandler<FItem, FValue>(definition: HydratedFilterRuleDefinition<FItem, FValue> & FilterRuleWithMultipleValues<FItem, FValue>) {
     return {
         validate(value: unknown) {
             if (value !== undefined && Array.isArray(value) === false) {
@@ -31,13 +31,13 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
                 }
                 return [];
             }
-            if (Array.isArray(value)) {
-                return value;
+            if (Array.isArray(value) === false) {
+                throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
             }
-            throw new FinderError(ERROR_LOCALE.SETTING_MULTIPLE_FILTER_WITHOUT_ARRAY, { rule: definition, value });
+            return value;
         },
 
-        has<FValue>(value: unknown, optionOrValue?: FValue | StableFilterOption<FValue>): boolean {
+        has(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
             const parsedValue = this.parse(value);
 
             if (Array.isArray(parsedValue)) {
@@ -60,7 +60,7 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
             return parsedValue === resolveFilterOptionIdentifier(optionOrValue);
         },
 
-        toggle<FValue>(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
+        toggle(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
             const parsedValue = this.parse(value);
             const optionValue = resolveFilterOptionIdentifier(optionOrValue);
 
@@ -81,7 +81,7 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
             return [...parsedValue, optionValue];
         },
 
-        add(value: unknown, optionOrValue: any) {
+        add(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
             const parsedValue = this.parse(value);
             const optionValue = resolveFilterOptionIdentifier(optionOrValue);
 
@@ -96,25 +96,17 @@ export function MultipleFilterHandler(definition: HydratedFilterRuleDefinition &
             return [...parsedValue, optionValue];
         },
 
-        delete(value: unknown, optionOrValue?: any) {
+        delete(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined) {
             if (optionOrValue === undefined) {
                 return undefined;
             }
 
             const optionValue = resolveFilterOptionIdentifier(optionOrValue);
-            return this.parse(value).filter((row) => row !== optionValue);
-        },
-
-        isActive(value: unknown) {
             const parsedValue = this.parse(value);
-            if (definition.required) {
-                return true;
-            }
-
-            return parsedValue.length > 0;
+            return parsedValue.filter((row) => row !== optionValue);
         },
 
-        isMatch(item: any, value: unknown, context: unknown) {
+        isMatch(item: FItem, value: FValue, context: unknown) {
             if (Array.isArray(value)) {
                 return value.some((value: any) => definition.filterFn(item, value, context));
             }

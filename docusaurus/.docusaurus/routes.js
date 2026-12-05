@@ -44,15 +44,15 @@ export default [
   },
   {
     path: '/finder/',
-    component: ComponentCreator('/finder/', '3d2'),
+    component: ComponentCreator('/finder/', 'b7d'),
     routes: [
       {
         path: '/finder/',
-        component: ComponentCreator('/finder/', 'ace'),
+        component: ComponentCreator('/finder/', '13a'),
         routes: [
           {
             path: '/finder/',
-            component: ComponentCreator('/finder/', '808'),
+            component: ComponentCreator('/finder/', 'dfb'),
             routes: [
               {
                 path: '/finder/Core Concepts',
@@ -193,24 +193,6 @@ export default [
                 sidebar: "tutorialSidebar"
               },
               {
-                path: '/finder/reference/rules/effects/',
-                component: ComponentCreator('/finder/reference/rules/effects/', '85c'),
-                exact: true,
-                sidebar: "tutorialSidebar"
-              },
-              {
-                path: '/finder/reference/rules/effects/rule-effects',
-                component: ComponentCreator('/finder/reference/rules/effects/rule-effects', 'e15'),
-                exact: true,
-                sidebar: "tutorialSidebar"
-              },
-              {
-                path: '/finder/reference/rules/effects/search-effects',
-                component: ComponentCreator('/finder/reference/rules/effects/search-effects', '3db'),
-                exact: true,
-                sidebar: "tutorialSidebar"
-              },
-              {
                 path: '/finder/reference/rules/filter-rule',
                 component: ComponentCreator('/finder/reference/rules/filter-rule', '66d'),
                 exact: true,
@@ -219,6 +201,12 @@ export default [
               {
                 path: '/finder/reference/rules/group-by-rule',
                 component: ComponentCreator('/finder/reference/rules/group-by-rule', '98c'),
+                exact: true,
+                sidebar: "tutorialSidebar"
+              },
+              {
+                path: '/finder/reference/rules/rule-effects',
+                component: ComponentCreator('/finder/reference/rules/rule-effects', 'f31'),
                 exact: true,
                 sidebar: "tutorialSidebar"
               },

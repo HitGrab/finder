@@ -1,7 +1,7 @@
 {
   "id": "reference/rules/effects/rule-effects",
-  "title": "Rule Effects",
-  "description": "ruleEffects are triggered when certain rules are changed. It allows you to couple rules to each other wihout adding complex onChange events.",
+  "title": "Effects",
+  "description": "Effects let you trigger callbacks when certain rules change. While you could also use an onChange event to recreate the same functionality, effects can be invaluable tools for complex forms with connected rules.",
   "source": "@site/docs/reference/01-rules/effects/rule-effects.md",
   "sourceDirName": "reference/01-rules/effects",
   "slug": "/reference/rules/effects/rule-effects",
@@ -13,11 +13,11 @@
   "frontMatter": {},
   "sidebar": "tutorialSidebar",
   "previous": {
-    "title": "Effects",
-    "permalink": "/finder/reference/rules/effects/"
+    "title": "GroupByRule",
+    "permalink": "/finder/reference/rules/group-by-rule"
   },
   "next": {
-    "title": "Search Effects",
-    "permalink": "/finder/reference/rules/effects/search-effects"
+    "title": "FinderRuleset",
+    "permalink": "/finder/reference/rules/ruleset"
   }
 }

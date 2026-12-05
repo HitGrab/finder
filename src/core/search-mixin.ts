@@ -1,7 +1,6 @@
 import { sequentialCharacterSearchAlgorithm } from "./search/sequential-character-search-algorithm";
 import { MixinInjectedDependencies, SearchRuleSuggestion, SerializedSearchMixin } from "./types/core-types";
 import { partition } from "lodash";
-import { RuleIdentifier } from "./types/rule-types";
 import { WARNING_LOCALE } from "./errors/warning-locale";
 import { FinderError } from "./errors/finder-error";
 import { ERROR_LOCALE } from "./errors/error-locale";
@@ -91,11 +90,6 @@ class SearchMixin<FItem> {
             }
         }
         return suggestions;
-    }
-
-    isRuleActive(identifier: RuleIdentifier) {
-        const rule = this.#deps.getRuleBook().get(identifier);
-        return rule.id === this.activeRule?.id;
     }
 
     setSearchTerm(value: string) {

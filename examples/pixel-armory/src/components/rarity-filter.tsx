@@ -7,8 +7,8 @@ function RarityFilter() {
         <>
             {rule?.options?.map((option) => {
                 return (
-                    <label onChange={() => finder.filters.toggle(rule, option.value)} key={option.value}>
-                        <input type="checkbox" value={option.value} checked={finder.filters.has(rule, option.value)} readOnly /> {option.label}
+                    <label onChange={() => finder.filters.toggle(rule, option)} key={option.value}>
+                        <input type="checkbox" checked={finder.filters.has(rule, option)} readOnly /> {option.label}
                     </label>
                 );
             })}

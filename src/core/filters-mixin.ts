@@ -86,7 +86,8 @@ class FiltersMixin {
     }
 
     get activeRules() {
-        return Object.values(this.#deps.getRuleBook().rules.filter).filter((rule) => makeFilterHandler(rule).isActive(this.#rawValues.get(rule.id)));
+        const allRules = this.#deps.getRuleBook().rules.filter;
+        return Object.values(allRules).filter((rule) => makeFilterHandler(rule).has(this.#rawValues.get(rule.id)));
     }
 
     get<FValue>(identifier: FilterIdentifier<FValue>) {
@@ -95,25 +96,25 @@ class FiltersMixin {
         return makeFilterHandler(rule).parse(value);
     }
 
-    has<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>): boolean {
+    has<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>) {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
         return makeFilterHandler(rule).has(value, optionOrValue);
     }
 
-    add<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue: FValue | StableFilterOption<FValue>): void {
+    add<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue: FValue | StableFilterOption<FValue>) {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
         this.set(rule, makeFilterHandler(rule).add(value, optionOrValue));
     }
 
-    delete<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>): void {
+    delete<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>) {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
         this.set(rule, makeFilterHandler(rule).delete(value, optionOrValue));
     }
 
-    toggle<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>): void {
+    toggle<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>) {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
         this.set(rule, makeFilterHandler(rule).toggle(value, optionOrValue, !!rule.required));
@@ -128,12 +129,6 @@ class FiltersMixin {
             current: this.values,
             initial: previousValues,
         });
-    }
-
-    isRuleActive(identifier: FilterIdentifier) {
-        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
-        const value = this.#rawValues.get(rule.id);
-        return makeFilterHandler(rule).isActive(value);
     }
 
     test(options: FilterTestOptions) {
@@ -229,7 +224,6 @@ class FiltersMixin {
             raw: this.raw,
             rules: this.#deps.getRuleBook().rules.filter,
             activeRules: this.activeRules,
-            isActive: this.isRuleActive.bind(this),
             get: this.get.bind(this),
             add: this.add.bind(this),
             has: this.has.bind(this),
@@ -244,7 +238,7 @@ class FiltersMixin {
     }
 
     static process<FItem>(options: SerializedFiltersMixin, items: FItem[], context: any) {
-        const activeRules = options.rules.filter((rule) => makeFilterHandler(rule).isActive(options.values[rule.id]));
+        const activeRules = options.rules.filter((rule) => makeFilterHandler(rule).has(options.values[rule.id]));
         if (activeRules.length === 0) {
             return items;
         }

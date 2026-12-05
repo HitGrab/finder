@@ -49,17 +49,17 @@
     },
     "content": "content---finder-markdown-page-393-596"
   },
-  "/finder/-3d2": {
+  "/finder/-b7d": {
     "__comp": "__comp---theme-docs-root-5-e-9-0b6",
     "__context": {
       "plugin": "plugin---finder-aba-774"
     }
   },
-  "/finder/-ace": {
+  "/finder/-13a": {
     "__comp": "__comp---theme-doc-version-roota-7-b-5de",
     "__props": "__props---finder-199-9ba"
   },
-  "/finder/-808": {
+  "/finder/-dfb": {
     "__comp": "__comp---theme-doc-roota-94-67a"
   },
   "/finder/Core Concepts-325": {
@@ -154,18 +154,6 @@
     "__comp": "__comp---theme-doc-item-178-a40",
     "content": "content---finder-reference-rules-43-e-d99"
   },
-  "/finder/reference/rules/effects/-85c": {
-    "__comp": "__comp---theme-doc-item-178-a40",
-    "content": "content---finder-reference-rules-effects-b-71-5b1"
-  },
-  "/finder/reference/rules/effects/rule-effects-e15": {
-    "__comp": "__comp---theme-doc-item-178-a40",
-    "content": "content---finder-reference-rules-effects-rule-effects-816-eed"
-  },
-  "/finder/reference/rules/effects/search-effects-3db": {
-    "__comp": "__comp---theme-doc-item-178-a40",
-    "content": "content---finder-reference-rules-effects-search-effectsa-8-a-80f"
-  },
   "/finder/reference/rules/filter-rule-66d": {
     "__comp": "__comp---theme-doc-item-178-a40",
     "content": "content---finder-reference-rules-filter-rule-4-c-0-cfd"
@@ -173,6 +161,10 @@
   "/finder/reference/rules/group-by-rule-98c": {
     "__comp": "__comp---theme-doc-item-178-a40",
     "content": "content---finder-reference-rules-group-by-rule-861-850"
+  },
+  "/finder/reference/rules/rule-effects-f31": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---finder-reference-rules-rule-effects-52-d-f88"
   },
   "/finder/reference/rules/ruleset-3f6": {
     "__comp": "__comp---theme-doc-item-178-a40",

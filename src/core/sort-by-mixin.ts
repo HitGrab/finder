@@ -1,5 +1,5 @@
 import { orderBy } from "lodash";
-import { RuleIdentifier, SortByRuleDefinition } from "./types/rule-types";
+import { RuleIdentifier } from "./types/rule-types";
 import { MixinInjectedDependencies, SerializedSortByMixin, SortDirection } from "./types/core-types";
 import { findOrFail } from "./utils/rule-utils";
 import { WARNING_LOCALE } from "./errors/warning-locale";
@@ -109,8 +109,7 @@ class SortByMixin<FItem> {
     }
 
     isRuleActive(identifier: RuleIdentifier) {
-        const rule = this.#deps.getRuleBook().get<SortByRuleDefinition>(identifier);
-        return rule.id === this.activeRule?.id;
+        return this.activeRule === findOrFail(this.#deps.getRuleBook().rules.sortBy, identifier);
     }
 
     reset() {

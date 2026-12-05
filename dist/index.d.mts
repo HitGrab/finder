@@ -1,4 +1,7 @@
 import { ElementType, PropsWithChildren, ReactElement, RefObject } from "react";
+//#region src/core/core-constants.d.ts
+declare const FINDER_OPTION_SYMBOL: unique symbol;
+//#endregion
 //#region src/core/events/event-constants.d.ts
 declare const EVENT_SOURCE: {
   readonly CORE: "core";
@@ -107,13 +110,12 @@ declare class FinderCore<FItem = any, FContext = any> {
     };
     rules: Record<string, HydratedFilterRuleDefinition<any, any, any>>;
     activeRules: HydratedFilterRuleDefinition<any, any, any>[];
-    isActive: (identifier: string | AnyFilterRuleDefinition<any, never>) => boolean;
     get: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>) => any;
-    add: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue: FValue) => void;
-    has: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue) => boolean;
-    toggle: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue) => void;
-    set: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, value?: FValue | FValue[]) => void;
-    delete: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionValue?: FValue) => void;
+    add: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue: FValue | StableFilterOption<FValue>) => void;
+    has: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue?: FValue | StableFilterOption<FValue> | undefined) => boolean;
+    toggle: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue?: FValue | StableFilterOption<FValue> | undefined) => void;
+    set: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue?: (FValue | StableFilterOption<FValue>) | (FValue | StableFilterOption<FValue>)[]) => void;
+    delete: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue?: FValue | StableFilterOption<FValue> | undefined) => void;
     reset: () => void;
     test: (options: FilterTestOptions) => any[];
     testRule: ({ rule: identifier, value, ...options }: FilterTestRuleOptions) => any[];
@@ -197,6 +199,9 @@ interface FilterOption<FValue = any> {
   label?: string;
   value: FValue;
   disabled?: boolean;
+}
+interface StableFilterOption<FValue = any> extends FilterOption<FValue> {
+  _finderOption: typeof FINDER_OPTION_SYMBOL;
 }
 interface FilterRuleDefinition<FItem = any, FValue = any, FContext = any> extends Rule {
   filterFn: (item: FItem, value: FValue, context: FContext) => boolean;

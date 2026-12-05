@@ -43,28 +43,12 @@ Retrieve the processed value for a filter rule. If the rule has a `defaultValue`
 finder.filters.get(id: AnyFilterRuleDefinition | string): any
 ```
 
-### getRule
-
-Retrieve the hydrated version of the filter rule. Useful for building controls!
-
-```ts
-finder.filters.getRule(id: AnyFilterRuleDefinition | string): HydratedFilterRuleDefinition | Error
-```
-
 ### has
 
 Check the processed value for a filter rule or option. For a boolean rule, if `required` or set, it will return true. For rules with defined options, you can pass an option to see if that value is selected.
 
 ```ts
 finder.filters.has(id: AnyFilterRuleDefinition | string, optionValue?: FilterOption | any): boolean
-```
-
-### isActive
-
-Check if a rule has a value, or has `required:true`.
-
-```ts
-finder.filters.isActive(id: AnyFilterRuleDefinition | string): boolean
 ```
 
 ### set

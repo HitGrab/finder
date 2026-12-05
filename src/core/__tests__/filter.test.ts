@@ -16,19 +16,16 @@ describe("Filters", () => {
         const finder = new FinderCore(objectItems, { rules: [booleanFilter] });
 
         // rule has no value while inactive
-        expect(finder.filters.isActive(booleanFilter)).toBe(false);
         expect(finder.filters.has(booleanFilter)).toBe(false);
         expect(finder.filters.get(booleanFilter)).toBe(false);
 
         finder.filters.toggle(booleanFilter);
 
-        expect(finder.filters.isActive(booleanFilter)).toBe(true);
         expect(finder.filters.has(booleanFilter)).toBe(true);
         expect(finder.filters.get(booleanFilter)).toBe(true);
 
         finder.filters.delete(booleanFilter);
 
-        expect(finder.filters.isActive(booleanFilter)).toBe(false);
         expect(finder.filters.has(booleanFilter)).toBe(false);
         expect(finder.filters.get(booleanFilter)).toBe(false);
 
@@ -73,13 +70,11 @@ describe("Filters", () => {
         const finder = new FinderCore(objectItems, { rules: [rule] });
 
         // rule has no value while inactive
-        expect(finder.filters.isActive(rule)).toBe(false);
         expect(finder.filters.has(rule)).toBe(false);
         expect(finder.filters.get(rule)).toEqual([]);
 
         finder.filters.set(rule, [5]);
 
-        expect(finder.filters.isActive(rule)).toBe(true);
         expect(finder.filters.has(rule)).toBe(true);
         expect(finder.filters.get(rule)).toEqual([5]);
 
@@ -127,19 +122,16 @@ describe("Filters", () => {
         const finder = new FinderCore(objectItems, { rules: [rule] });
 
         // rule has no value while inactive
-        expect(finder.filters.isActive(rule)).toBe(false);
         expect(finder.filters.has(rule)).toBe(false);
         expect(finder.filters.get(rule)).toBe(undefined);
 
         finder.filters.set(rule, 5);
 
-        expect(finder.filters.isActive(rule)).toBe(true);
         expect(finder.filters.has(rule)).toBe(true);
         expect(finder.filters.get(rule)).toEqual(5);
 
         finder.filters.delete(rule);
 
-        expect(finder.filters.isActive(rule)).toBe(false);
         expect(finder.filters.has(rule)).toBe(false);
         expect(finder.filters.get(rule)).toBe(undefined);
 
@@ -187,7 +179,7 @@ describe("Filters", () => {
                 filterFn: (item, value) => item.price === value,
             });
             const finder = new FinderCore(objectItems, { rules: [rule], initialFilters: { price: 5 } });
-            expect(finder.filters.isActive(rule)).toBe(true);
+            expect(finder.filters.has(rule)).toBe(true);
             expect(finder.filters.get(rule)).toBe(5);
         });
 
@@ -203,9 +195,9 @@ describe("Filters", () => {
             });
             const finder = new FinderCore(objectItems, { rules: [singleValueRule, booleanRule], initialFilters: { price: 5 } });
 
-            expect(finder.filters.isActive(booleanRule)).toBe(false);
+            expect(finder.filters.has(booleanRule)).toBe(false);
             finder.filters.toggle(booleanRule);
-            expect(finder.filters.isActive(booleanRule)).toBe(true);
+            expect(finder.filters.has(booleanRule)).toBe(true);
         });
 
         test("ToggleOption", () => {

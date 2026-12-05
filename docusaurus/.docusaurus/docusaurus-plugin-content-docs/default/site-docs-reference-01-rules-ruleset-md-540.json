@@ -13,8 +13,8 @@
   "frontMatter": {},
   "sidebar": "tutorialSidebar",
   "previous": {
-    "title": "Search Effects",
-    "permalink": "/finder/reference/rules/effects/search-effects"
+    "title": "Effects",
+    "permalink": "/finder/reference/rules/rule-effects"
   },
   "next": {
     "title": "React Components",
