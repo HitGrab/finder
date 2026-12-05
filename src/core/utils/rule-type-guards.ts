@@ -10,7 +10,6 @@ import {
     SortByRuleDefinition,
     AnyFilterRuleDefinition,
     RuleEffect,
-    RuleDictionary,
 } from "../types/rule-types";
 
 export function searchRule<FItem, FContext = any>(rule: SearchRuleDefinition<FItem, FContext>) {
