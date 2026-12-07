@@ -236,11 +236,10 @@ interface FilterRuleWithMultipleValues<FItem = any, FValue = any, FContext = any
  * A hydrated filter has rendered any option generator functions, and narrowed ambiguous properties from FilterRule.
  */
 interface HydratedFilterRuleDefinition<FItem = any, FValue = any, FContext = any> extends FilterRuleDefinition<FItem, FValue, FContext> {
-  options?: FilterOption<FValue>[];
+  options?: StableFilterOption<FValue>[];
   multiple: boolean;
   boolean: boolean;
   required: boolean;
-  _isHydrated: true;
 }
 interface SortByRuleDefinition<FItem = any, FContext = any> extends Rule {
   sortFn: FinderPropertySelector<FItem, FContext> | FinderPropertySelector<FItem, FContext>[];
