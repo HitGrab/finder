@@ -90,6 +90,15 @@ class FiltersMixin {
         return Object.values(allRules).filter((rule) => makeFilterHandler(rule).has(this.#rawValues.get(rule.id)));
     }
 
+    getRule<FValue>(identifier: FilterIdentifier<FValue>) {
+        return findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
+    }
+
+    hasRule<FValue>(identifier: FilterIdentifier<FValue>) {
+        const ruleId = typeof identifier === "string" ? identifier : identifier.id;
+        return this.#deps.getRuleBook().rules.filter[ruleId] !== undefined;
+    }
+
     get<FValue>(identifier: FilterIdentifier<FValue>) {
         const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
@@ -231,6 +240,8 @@ class FiltersMixin {
             set: this.set.bind(this),
             delete: this.delete.bind(this),
             reset: this.reset.bind(this),
+            getRule: this.getRule.bind(this),
+            hasRule: this.hasRule.bind(this),
             test: this.test.bind(this),
             testRule: this.testRule.bind(this),
             testRuleOptions: this.testRuleOptions.bind(this),

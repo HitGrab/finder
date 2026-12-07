@@ -117,6 +117,8 @@ declare class FinderCore<FItem = any, FContext = any> {
     set: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue?: (FValue | StableFilterOption<FValue>) | (FValue | StableFilterOption<FValue>)[]) => void;
     delete: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>, optionOrValue?: FValue | StableFilterOption<FValue> | undefined) => void;
     reset: () => void;
+    getRule: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>) => HydratedFilterRuleDefinition<any, any, any>;
+    hasRule: <FValue>(identifier: string | AnyFilterRuleDefinition<any, FValue>) => boolean;
     test: (options: FilterTestOptions) => any[];
     testRule: ({ rule: identifier, value, ...options }: FilterTestRuleOptions) => any[];
     testRuleOptions: (identifier: string | AnyFilterRuleDefinition<any, never>, isAdditive?: boolean) => Map<any, any>;
