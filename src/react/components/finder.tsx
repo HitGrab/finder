@@ -1,10 +1,10 @@
 import { useImperativeHandle, useMemo, useState } from "react";
 import { FinderCoreContext } from "../providers/finder-core-context";
 import { FinderCoreContextProps, FinderProps } from "../types/react-types";
-import { FinderContent } from "./finder-content";
 import { FinderSearchTermHaystack } from "./finder-search-term-haystack";
 import { FinderCore } from "../../core/finder-core";
-import { EVENTS } from "../../core/core-constants";
+import { FinderOutlet } from "./finder-outlet";
+import { EVENTS } from "../../core/events/event-constants";
 
 function Finder<FItem = any, FContext = any>({
     items,
@@ -71,14 +71,12 @@ function Finder<FItem = any, FContext = any>({
 
     useImperativeHandle(controllerRef, () => instance, [instance]);
 
-    const value: FinderCoreContextProps = useMemo(() => {
-        return [instance, lastUpdatedAt];
-    }, [instance, lastUpdatedAt]);
+    const value: FinderCoreContextProps = useMemo(() => [instance, lastUpdatedAt], [instance, lastUpdatedAt]);
 
     return <FinderCoreContext.Provider value={value}>{children}</FinderCoreContext.Provider>;
 }
 
-Finder.Content = FinderContent;
+Finder.Outlet = FinderOutlet;
 
 Finder.SearchTermHaystack = FinderSearchTermHaystack;
 

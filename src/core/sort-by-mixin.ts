@@ -1,9 +1,9 @@
 import { orderBy } from "lodash";
-import { SortByRuleDefinition } from "./types/rule-types";
+import { RuleIdentifier } from "./types/rule-types";
 import { MixinInjectedDependencies, SerializedSortByMixin, SortDirection } from "./types/core-types";
-import { ERRORS, EVENT_SOURCE, EVENTS, WARNINGS } from "./core-constants";
-import { FinderError } from "./finder-error";
-import { isSortByRuleDefinition } from "./utils/rule-utils";
+import { findOrFail } from "./utils/rule-utils";
+import { WARNING_LOCALE } from "./errors/warning-locale";
+import { EVENTS } from "./events/event-constants";
 
 const DEFAULT_SORT_ORDER = "asc";
 const SORT_CYCLE_ORDER: (SortDirection | undefined)[] = [undefined, "desc", "asc"] as const;
@@ -23,30 +23,18 @@ class SortByMixin<FItem> {
     constructor({ initialSortBy, initialSortDirection }: InitialValues, deps: MixinInjectedDependencies<FItem>) {
         this.#deps = deps;
         if (initialSortBy) {
-            const isValidRule = this.#deps.getRuleBook().hasRule(initialSortBy);
-            if (isValidRule) {
-                this.#sortBy = this.getRule(initialSortBy);
+            const rule = this.#deps.getRuleBook().rules.sortBy?.[initialSortBy];
+            if (rule) {
+                this.#sortBy = rule;
             } else {
-                console.warn(WARNINGS.INITIAL_RULE_NOT_FOUND, { initialSortBy });
+                console.warn(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { initialSortBy });
             }
         }
         this.#sortDirection = initialSortDirection;
     }
 
-    getRule(identifier: string | SortByRuleDefinition) {
-        const rule = this.#deps.getRuleBook().getRule(identifier);
-        if (isSortByRuleDefinition(rule) === false) {
-            throw new FinderError(ERRORS.WRONG_RULE_TYPE_FOR_MIXIN, { rule });
-        }
-        return rule;
-    }
-
-    get rules() {
-        return this.#deps.getRuleBook().rules.filter(isSortByRuleDefinition);
-    }
-
     get activeRule() {
-        const defaultSortByRule = this.rules.at(0);
+        const defaultSortByRule = Object.values(this.#deps.getRuleBook().rules.sortBy).at(0);
         return this.#sortBy ?? defaultSortByRule;
     }
 
@@ -65,7 +53,7 @@ class SortByMixin<FItem> {
         const previousValue = this.#sortDirection;
         this.#sortDirection = incomingSortDirection;
         this.#deps.touch({
-            source: EVENT_SOURCE.SORT_BY,
+            source: "sortBy",
             event: EVENTS.SET_SORT_BY_DIRECTION,
             current: { sortDirection: incomingSortDirection },
             initial: { sortDirection: previousValue },
@@ -90,18 +78,18 @@ class SortByMixin<FItem> {
         this.setSortDirection("desc");
     }
 
-    set(identifier?: string | SortByRuleDefinition, incomingSortDirection?: SortDirection) {
+    set(identifier?: RuleIdentifier, incomingSortDirection?: SortDirection) {
         if (this.#deps.isDisabled() || !this.activeRule) {
             return;
         }
 
         const previousSortDirection = this.#sortDirection;
         const previousRule = this.#sortBy;
-        const rule = identifier ? this.getRule(identifier) : undefined;
+        const rule = identifier ? findOrFail(this.#deps.getRuleBook().rules.sortBy, identifier) : undefined;
         this.#sortBy = rule;
         this.#sortDirection = incomingSortDirection;
         this.#deps.touch({
-            source: EVENT_SOURCE.SORT_BY,
+            source: "sortBy",
             event: EVENTS.SET_SORT_BY,
             current: { rule: rule?.id, sortDirection: incomingSortDirection },
             initial: { rule: previousRule?.id, sortDirection: previousSortDirection },
@@ -109,7 +97,7 @@ class SortByMixin<FItem> {
         });
     }
 
-    toggle(identifier: string | SortByRuleDefinition) {
+    toggle(identifier: RuleIdentifier) {
         if (this.#deps.isDisabled()) {
             return;
         }
@@ -120,9 +108,8 @@ class SortByMixin<FItem> {
         this.set(identifier);
     }
 
-    isRuleActive(identifier: string | SortByRuleDefinition) {
-        const rule = this.getRule(identifier);
-        return rule.id === this.activeRule?.id;
+    isRuleActive(identifier: RuleIdentifier) {
+        return this.activeRule === findOrFail(this.#deps.getRuleBook().rules.sortBy, identifier);
     }
 
     reset() {
@@ -138,10 +125,10 @@ class SortByMixin<FItem> {
 
     get api() {
         return {
+            rules: this.#deps.getRuleBook().rules.sortBy,
             activeRule: this.activeRule,
             sortDirection: this.sortDirection,
             userHasSetSortDirection: this.userHasSetSortDirection,
-            rules: this.rules,
             set: this.set.bind(this),
             toggle: this.toggle.bind(this),
             isRuleActive: this.isRuleActive.bind(this),

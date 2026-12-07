@@ -1,4 +1,4 @@
-import { Finder, FinderContentProps, FinderEvent } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, FinderEvent } from "@hitgrab/finder";
 import "./global.css";
 import { capitalize, range } from "lodash";
 import { SearchInput } from "./components/search-input";
@@ -59,7 +59,7 @@ function App() {
                     <GroupByDropdown />
                 </div>
                 <div className="equipmentList">
-                    <Finder.Content
+                    <Finder.Outlet
                         loading={range(0, 12).map((index) => (
                             <EquipmentCardSkeleton key={index} />
                         ))}
@@ -75,10 +75,10 @@ function App() {
     );
 }
 
-function Items({ items, context }: FinderContentProps<Equipment, FinderContext>["items"]) {
+function Items({ items, context }: FinderOutletProps<Equipment, FinderContext>["items"]) {
     return items.map((item) => <EquipmentCard item={item} isSelected={context.isSelected(item)} onSelect={() => context.toggle(item)} key={item.key} />);
 }
-function Groups({ groups, context }: FinderContentProps<Equipment, FinderContext>["groups"]) {
+function Groups({ groups, context }: FinderOutletProps<Equipment, FinderContext>["groups"]) {
     return groups.map((group) => {
         return (
             <div className="group" key={group.id}>

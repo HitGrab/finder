@@ -1,6 +1,6 @@
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import { faker } from "@faker-js/faker";
-import { filterRule, Finder, FinderContentProps, finderRuleset, useFinder } from "@hitgrab/finder";
+import { filterRule, Finder, FinderOutletProps, finderRuleset, useFinder } from "@hitgrab/finder";
 import { random } from "lodash";
 
 interface Avian {
@@ -63,7 +63,7 @@ function FilterExample() {
                 </div>
                 <div className="scrollable">
                     <div className="scrollable__content">
-                        <Finder.Content items={FilterItems} noMatches="No matches found" />
+                        <Finder.Outlet items={FilterItems} noMatches="No matches found" />
                     </div>
                 </div>
                 <div className="card__footer">
@@ -74,7 +74,7 @@ function FilterExample() {
     );
 }
 
-function FilterItems({ items }: FinderContentProps<Avian>["items"]) {
+function FilterItems({ items }: FinderOutletProps<Avian>["items"]) {
     const { withBaseUrl } = useBaseUrlUtils();
     return (
         <div className="assetTable">
@@ -106,7 +106,7 @@ interface DropdownFilterProps {
 }
 function DropdownFilter({ ruleId }: DropdownFilterProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const hasValue = finder.filters.has(ruleId);
     const ruleValue = finder.filters.get(rule);
     const options = rule.options ?? [];

@@ -1,5 +1,5 @@
 import { DebounceCallbackRegistry } from "../debounce-callback-registry";
-import { RuleListAppendix } from "../rule-book/rule-list-appendix";
+import { RuleBook } from "../rules/rule-book";
 import { FinderOnChangeCallback, FinderOnFirstUserInteractCallback, FinderOnInitCallback, FinderOnReadyCallback, FinderTouchCallback } from "./event-types";
 import {
     RuleDefinition,
@@ -9,10 +9,11 @@ import {
     HydratedFilterRuleDefinition,
     RuleEffect,
     FilterOption,
+    RuleDictionary,
 } from "./rule-types";
 
 export interface FinderConstructorOptions<FItem, FContext = any> {
-    rules?: RuleDefinition<FItem, FContext>[];
+    rules?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>;
     effects?: RuleEffect<FItem, FContext>[];
     context?: FContext;
     isLoading?: boolean;
@@ -69,7 +70,7 @@ export interface ResultSnapshot<FItem> {
 export interface MixinInjectedDependencies<FItem = any> {
     isLoading: () => boolean;
     isDisabled: () => boolean;
-    getRuleBook: () => RuleListAppendix;
+    getRuleBook: () => RuleBook<FItem>;
     touch: FinderTouchCallback;
     getItems: () => FItem[];
     testItems: (serializedMixins: SnapshotSerializedMixins, isAdditive?: boolean) => FItem[];
@@ -132,3 +133,5 @@ export interface SearchRuleSuggestion {
     rule: HydratedFilterRuleDefinition;
     optionMatches?: FilterOption[];
 }
+
+export type FinderStatus = "loading" | "empty" | "items" | "groups" | "noMatches";

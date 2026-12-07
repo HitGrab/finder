@@ -1,3 +1,4 @@
+import { FINDER_OPTION_SYMBOL } from "../core-constants";
 import { FinderCore } from "../finder-core";
 import { FinderResultGroup, SortDirection } from "./core-types";
 
@@ -31,6 +32,10 @@ export interface FilterOption<FValue = any> {
     label?: string;
     value: FValue;
     disabled?: boolean;
+}
+
+export interface StableFilterOption<FValue = any> extends FilterOption<FValue> {
+    _finderOption: typeof FINDER_OPTION_SYMBOL;
 }
 
 export interface FilterRuleDefinition<FItem = any, FValue = any, FContext = any> extends Rule {
@@ -68,10 +73,10 @@ export interface FilterRuleWithMultipleValues<FItem = any, FValue = any, FContex
  * A hydrated filter has rendered any option generator functions, and narrowed ambiguous properties from FilterRule.
  */
 export interface HydratedFilterRuleDefinition<FItem = any, FValue = any, FContext = any> extends FilterRuleDefinition<FItem, FValue, FContext> {
-    options?: FilterOption<FValue>[];
+    options?: StableFilterOption<FValue>[];
     multiple: boolean;
     boolean: boolean;
-    _isHydrated: true;
+    required: boolean;
 }
 
 export interface SortByRuleDefinition<FItem = any, FContext = any> extends Rule {
@@ -127,3 +132,21 @@ export interface HydratedRuleEffect<FItem = any, FContext = any> {
     rules: (string | RuleDefinition<FItem>)[];
     onChange: (instance: FinderCore<FItem, FContext>, rule: RuleDefinition<FItem>) => void;
 }
+
+export interface RuleDictionary<FItem = any, FContext = any> {
+    search: SearchRuleDefinition<FItem, FContext> | undefined;
+    filter: Record<string, FilterRuleDefinition<FItem, any, FContext>>;
+    sortBy: Record<string, SortByRuleDefinition<FItem, FContext>>;
+    groupBy: Record<string, GroupByRuleDefinition<FItem, FContext>>;
+}
+
+export interface HydratedRuleDictionary<FItem = any, FContext = any> {
+    search: SearchRuleDefinition<FItem, FContext> | undefined;
+    filter: Record<string, HydratedFilterRuleDefinition<FItem, any, FContext>>;
+    sortBy: Record<string, SortByRuleDefinition<FItem, FContext>>;
+    groupBy: Record<string, GroupByRuleDefinition<FItem, FContext>>;
+}
+
+export type RuleIdentifier = string | { id: string };
+
+export type FilterRuleUnion<FItem> = FilterRuleWithSingleValue<FItem> | FilterRuleWithMultipleValues<FItem> | FilterRuleWithBooleanValue<FItem>;

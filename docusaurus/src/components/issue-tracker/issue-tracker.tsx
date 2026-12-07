@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import { faker } from "@faker-js/faker";
-import { Finder, FinderContentProps, RuleDefinition } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, RuleDefinition } from "@hitgrab/finder";
 import { random } from "lodash";
 import styles from "./styles.module.css";
 import { useCallback, useMemo, useState } from "react";
@@ -58,7 +58,7 @@ export function IssueTracker() {
             <b>Welcome to CypressPine systems, Max.</b>
             <Finder items={filteredItems} rules={rules} context={context}>
                 <div className={styles.list}>
-                    <Finder.Content
+                    <Finder.Outlet
                         items={IssueTrackerItems}
                         empty={() => (
                             <>
@@ -90,7 +90,7 @@ export function IssueTracker() {
     );
 }
 
-function IssueTrackerItems({ items, context }: FinderContentProps<Issue, FinderContext>["items"]) {
+function IssueTrackerItems({ items, context }: FinderOutletProps<Issue, FinderContext>["items"]) {
     return items.map((item) => {
         const isSelected = context.isSelected(item.id);
         return (

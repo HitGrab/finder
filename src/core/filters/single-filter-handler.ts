@@ -1,16 +1,15 @@
-import { ERRORS } from "../core-constants";
-import { FinderError } from "../finder-error";
-import { HydratedFilterRuleDefinition, FilterRuleWithSingleValue } from "../types/rule-types";
+import { ERROR_LOCALE } from "../errors/error-locale";
+import { FinderError } from "../errors/finder-error";
+import { HydratedFilterRuleDefinition, FilterRuleWithSingleValue, StableFilterOption } from "../types/rule-types";
+import { resolveFilterOptionIdentifier } from "../utils/rule-utils";
 
-export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & FilterRuleWithSingleValue) {
+export function SingleFilterHandler<FItem, FValue>(definition: HydratedFilterRuleDefinition<FItem, FValue> & FilterRuleWithSingleValue<FItem, FValue>) {
     return {
         validate(value: unknown) {
             if (definition.strictOptions && Array.isArray(definition.options)) {
-                const hasMatchingOptionValue = definition.options.find((option) => {
-                    return option.value === value;
-                });
+                const hasMatchingOptionValue = definition.options.find((option) => option.value === value);
                 if (hasMatchingOptionValue === undefined) {
-                    throw new FinderError(ERRORS.NO_MATCHING_OPTION_FOUND_WITH_STRICT_OPTIONS, { rule: definition, value });
+                    throw new FinderError(ERROR_LOCALE.NO_MATCHING_OPTION_FOUND_WITH_STRICT_OPTIONS, { rule: definition, value });
                 }
             }
             return true;
@@ -21,68 +20,52 @@ export function SingleFilterHandler(definition: HydratedFilterRuleDefinition & F
                 if (definition.defaultValue) {
                     return definition.defaultValue;
                 }
-
-                if (definition.required && Array.isArray(definition.options) && definition.options.length > 0) {
+                if (definition.required && Array.isArray(definition.options)) {
                     return definition.options.at(0)?.value;
                 }
             }
             return value;
         },
 
-        has(value: unknown, optionValue?: any): boolean {
-            let composedValue = this.parse(value);
-
-            if (optionValue === undefined) {
-                // test if any value is set
-                return composedValue !== undefined;
-            }
+        has<FValue>(value: unknown, optionOrValue?: FValue | StableFilterOption<FValue>) {
+            const parsedValue = this.parse(value);
 
             // test a single option
-            const optionToTest = definition.options?.find((option) => {
-                if (typeof optionValue === "object" && "value" in optionValue) {
-                    return option.value === optionValue.value;
-                }
-                return option.value === optionValue;
-            });
-            return optionToTest !== undefined && composedValue === optionToTest.value;
+            if (optionOrValue !== undefined) {
+                const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+                return parsedValue === optionValue;
+            }
+
+            // Undefined values and empty strings are considered inactive.
+            if (parsedValue === undefined || (typeof parsedValue === "string" && parsedValue.trim() === "")) {
+                return false;
+            }
+
+            return true;
         },
 
-        // eslint-disable-next-line @typescript-eslint/no-useless-default-assignment -- Necessary for consistency with other handlers
-        toggle(value: unknown, optionValue: any = undefined, isRequired: boolean) {
-            if (value === optionValue && isRequired === false) {
+        toggle(value: unknown, optionOrValue: FValue | StableFilterOption<FValue> | undefined = undefined, isRequired: boolean) {
+            const parsedValue = this.parse(value);
+            const optionValue = resolveFilterOptionIdentifier(optionOrValue);
+
+            if (parsedValue === optionValue && isRequired === false) {
                 return undefined;
             }
             return optionValue;
         },
 
-        add(value: unknown, optionValue: any) {
-            throw new FinderError(ERRORS.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+        add<FValue>(value: unknown, optionOrValue: FValue | StableFilterOption<FValue>) {
+            throw new FinderError(ERROR_LOCALE.ADDING_OPTION_VALUE_TO_NON_MULTIPLE_FILTER, { rule: definition, value, optionOrValue });
         },
 
-        delete(value: unknown, optionValue?: any) {
-            if (optionValue !== undefined) {
-                throw new FinderError(ERRORS.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionValue });
+        delete<FValue>(value: unknown, optionOrValue?: FValue | StableFilterOption<FValue>) {
+            if (optionOrValue !== undefined) {
+                throw new FinderError(ERROR_LOCALE.DELETING_OPTION_VALUE_FROM_NON_MULTIPLE_FILTER, { rule: definition, value, optionOrValue });
             }
             return undefined;
         },
 
-        isActive(value: unknown) {
-            if (definition.required) {
-                return true;
-            }
-
-            if (value === undefined) {
-                return false;
-            }
-
-            // Empty strings are considered inactive.
-            if (typeof value === "string" && value.trim() === "") {
-                return false;
-            }
-            return true;
-        },
-
-        isMatch(item: unknown, value: unknown, context: unknown) {
+        isMatch(item: FItem, value: FValue, context: unknown) {
             return definition.filterFn(item, value, context);
         },
     };

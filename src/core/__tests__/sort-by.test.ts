@@ -1,6 +1,7 @@
-import { WARNINGS } from "../core-constants";
+import { finderRuleset } from "../..";
+import { WARNING_LOCALE } from "../errors/warning-locale";
 import { FinderCore } from "../finder-core";
-import { finderRuleset, sortByRule } from "../utils/rule-type-guards";
+import { sortByRule } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 
@@ -86,7 +87,7 @@ describe("SortBy", () => {
 
         new FinderCore(objectItems, { rules, initialSortBy: "sort_by_price" });
 
-        expect(consoleMock).toHaveBeenLastCalledWith(WARNINGS.INITIAL_RULE_NOT_FOUND, { initialSortBy: "sort_by_price" });
+        expect(consoleMock).toHaveBeenLastCalledWith(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { initialSortBy: "sort_by_price" });
         consoleMock.mockReset();
     });
 });

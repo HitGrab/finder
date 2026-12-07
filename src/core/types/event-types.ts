@@ -1,25 +1,20 @@
-import { EVENT_SOURCE, EVENTS } from "../core-constants";
+import { EVENT_SOURCE, EVENTS } from "../events/event-constants";
 import { FinderCore } from "../finder-core";
 import { RuleDefinition } from "./rule-types";
 
-export type FinderTouchSource = (typeof EVENT_SOURCE)[keyof typeof EVENT_SOURCE];
-
 interface FinderSharedEventProps {
-    source: string;
+    source: (typeof EVENT_SOURCE)[keyof typeof EVENT_SOURCE];
     event: FinderEventName;
     timestamp: number;
     instance: FinderCore;
 }
 export interface FinderInitEvent extends FinderSharedEventProps {
-    source: "core";
     event: "init";
 }
 export interface FinderFirstUserInteractionEvent extends FinderSharedEventProps {
-    source: "core";
     event: "firstUserInteraction";
 }
 export interface FinderReadyEvent extends FinderSharedEventProps {
-    source: "core";
     event: "ready";
 }
 
@@ -35,7 +30,7 @@ export type FinderTouchCallback = (event: FinderTouchEvent) => void;
  * Internal communication between mixins and core
  */
 export interface FinderTouchEvent {
-    source: FinderTouchSource;
+    source: (typeof EVENT_SOURCE)[keyof typeof EVENT_SOURCE];
     event: FinderEventName;
     current: any;
     initial: any;

@@ -5,7 +5,7 @@ import { brands, colorNames, shoes, sports } from "./shoe-constants";
 import { random, range } from "lodash";
 import { useEffect, useState } from "react";
 
-const gallery = Object.values(import.meta.glob("/assets/shoes/*.{png,jpg,jpeg,PNG,JPEG}", { eager: true, as: "url" }));
+const gallery: string[] = Object.values(import.meta.glob("/assets/shoes/*.{png,jpg,jpeg,PNG,JPEG}", { import: "default", eager: true, query: "?url" }));
 
 export function useAsyncGetRandomlyGeneratedShoes() {
     const [isPending, setIsPending] = useState(true);

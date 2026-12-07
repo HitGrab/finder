@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { filterRule, FilterRuleDefinition, Finder, FinderContentProps, finderRuleset, useFinder } from "@hitgrab/finder";
+import { filterRule, FilterRuleDefinition, Finder, FinderOutletProps, finderRuleset, useFinder } from "@hitgrab/finder";
 import styles from "./search-images-file-browser.module.css";
 import { useState, useCallback } from "react";
 import clsx from "clsx";
@@ -97,7 +97,7 @@ function SearchImagesFileBrowser() {
                             <div>|</div>
                         </div>
                         <div className={styles.body}>
-                            <Finder.Content items={SearchImagesFileBrowserItems} noMatches={SearchImagesFileBrowserNoMatches} />
+                            <Finder.Outlet items={SearchImagesFileBrowserItems} noMatches={SearchImagesFileBrowserNoMatches} />
                         </div>
                     </div>
                 </div>
@@ -106,7 +106,7 @@ function SearchImagesFileBrowser() {
     );
 }
 
-function SearchImagesFileBrowserItems({ items }: FinderContentProps<FauxFile>["items"]) {
+function SearchImagesFileBrowserItems({ items }: FinderOutletProps<FauxFile>["items"]) {
     const finder = useFinder();
 
     return (
@@ -226,7 +226,7 @@ interface DropdownFilterProps {
 
 function DropdownFilter({ ruleId }: DropdownFilterProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const ruleValue = finder.filters.get(rule);
     const options = rule.options ?? [];
     const composedOptions = rule.required ? options : [{ value: undefined, label: "Any" }, ...options];

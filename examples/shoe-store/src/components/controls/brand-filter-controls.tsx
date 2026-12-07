@@ -2,7 +2,7 @@ import { useFinder } from "@hitgrab/finder";
 
 export function BrandFilterControls() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("brand");
+    const rule = finder.filters.rules.brand;
 
     const optionMatches = finder.filters.testRuleOptions(rule);
 
@@ -10,8 +10,8 @@ export function BrandFilterControls() {
         <div className="checkboxFilterList">
             {rule.options?.map((option) => {
                 return (
-                    <label onChange={() => finder.filters.toggle(rule, option)} key={option.value}>
-                        <input name={option.value} type="checkbox" value={option.value} checked={finder.filters.has(rule, option)} readOnly={true} />{" "}
+                    <label onChange={() => finder.filters.toggle(rule, option.value)} key={option.value}>
+                        <input name={option.value} type="checkbox" value={option.value} checked={finder.filters.has(rule, option.value)} readOnly={true} />{" "}
                         {option.label}
                         <span>{optionMatches.get(option)?.length}</span>
                     </label>

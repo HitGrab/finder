@@ -13,8 +13,8 @@
   "frontMatter": {},
   "sidebar": "tutorialSidebar",
   "previous": {
-    "title": "Finder.Content",
-    "permalink": "/finder/reference/react-components/finder-content"
+    "title": "Finder.Outlet",
+    "permalink": "/finder/reference/react-components/finder-outlet"
   },
   "next": {
     "title": "StringMatch",

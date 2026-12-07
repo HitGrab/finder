@@ -1,16 +1,18 @@
-import { AnyFilterRuleDefinition, FilterOption, FilterTestOptions, FilterTestRuleOptions } from "./types/rule-types";
+import { AnyFilterRuleDefinition, FilterTestOptions, FilterTestRuleOptions, StableFilterOption } from "./types/rule-types";
 import { MixinInjectedDependencies, SerializedFiltersMixin } from "./types/core-types";
-import { ERRORS, EVENT_SOURCE, EVENTS, WARNINGS } from "./core-constants";
-import { FinderError } from "./finder-error";
-import { uniqBy } from "lodash";
-import { isFilterRuleDefinitionWithHydratedOptions } from "./utils/rule-utils";
-import { makeFilterHandler } from "./filters/filter-handler";
+import { isEqual, uniqBy } from "lodash";
+import { findOrFail, resolveFilterOptionIdentifier } from "./utils/rule-utils";
+import { makeFilterHandler } from "./filters/filter-handler-factory";
+import { EVENTS } from "./events/event-constants";
+import { FinderError } from "./errors/finder-error";
+import { WARNING_LOCALE } from "./errors/warning-locale";
+import { ERROR_LOCALE } from "./errors/error-locale";
 
 interface InitialValues {
     initialFilters: Record<string, any> | undefined;
 }
+type FilterIdentifier<FValue = never> = string | AnyFilterRuleDefinition<any, FValue>;
 
-type FilterRuleIdentifier<FValue = any> = string | AnyFilterRuleDefinition<any, FValue>;
 class FiltersMixin {
     #rawValues = new Map<string, any>();
 
@@ -19,133 +21,123 @@ class FiltersMixin {
     #deps;
 
     constructor({ initialFilters }: InitialValues, deps: MixinInjectedDependencies) {
-        this.#deps = deps;
-
         if (initialFilters) {
             Object.entries(initialFilters).forEach(([ruleId, value]) => {
-                const isValidRule = this.#deps.getRuleBook().hasRule(ruleId);
-                if (isValidRule) {
+                if (deps.getRuleBook().rules.filter?.[ruleId]) {
                     this.#rawValues.set(ruleId, value);
                     this.#initialValues.set(ruleId, value);
                 } else {
-                    console.warn(WARNINGS.INITIAL_RULE_NOT_FOUND, { rule: ruleId });
+                    console.warn(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { rule: ruleId });
                 }
             });
         }
+
+        this.#deps = deps;
     }
 
-    set<FValue>(identifier: FilterRuleIdentifier<FValue>, value?: FValue | FValue[]): void {
+    set<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: (FValue | StableFilterOption<FValue>) | (FValue | StableFilterOption<FValue>)[]): void {
         // early exit
         if (this.#deps.isDisabled()) {
             return;
         }
 
-        const rule = this.getRule(identifier);
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const previousValue = this.get(identifier);
 
         // empty strings are treated as if a filter is being deleted.
-        const isFilterBeingReset = (typeof value === "string" && value.trim() === "") || value === undefined || value === null;
-        const transformedFilterValue = isFilterBeingReset ? undefined : value;
+        const isFilterBeingReset = (typeof optionOrValue === "string" && optionOrValue.trim() === "") || optionOrValue === undefined || optionOrValue === null;
 
-        // if the filter value is blank or undefined, the user is removing this filter so we don't need to validate it.
-        if (isFilterBeingReset === false) {
-            // ensure we have valid data
-            makeFilterHandler(rule).validate(transformedFilterValue);
-        }
-
-        // early exit if nothing changed
-        if (this.#rawValues.has(rule.id) && this.#rawValues.get(rule.id) === transformedFilterValue) {
-            return;
-        }
+        const valueOrValueArray = Array.isArray(optionOrValue)
+            ? optionOrValue.map(resolveFilterOptionIdentifier)
+            : resolveFilterOptionIdentifier(optionOrValue);
 
         this.#deps.debouncer(rule, () => {
+            // if the filter value is blank or undefined, the user is removing this filter so we don't need to validate it.
+            if (isFilterBeingReset) {
+                this.#rawValues.delete(rule.id);
+                return;
+            }
+
+            // ensure we have valid data
+            makeFilterHandler(rule).validate(valueOrValueArray);
+
+            // early exit if nothing changed
+            if (this.#rawValues.has(rule.id) && isEqual(this.#rawValues.get(rule.id), valueOrValueArray)) {
+                return;
+            }
+
             const initialValue = makeFilterHandler(rule).parse(this.#initialValues.get(rule.id));
-            const isResetToInitialValue =
-                initialValue !== undefined && transformedFilterValue === makeFilterHandler(rule).parse(this.#initialValues.get(rule.id));
-            const isResetToDefaultValue = transformedFilterValue === rule.defaultValue;
+            const isResetToInitialValue = isEqual(valueOrValueArray, initialValue);
+            const isResetToDefaultValue = isEqual(valueOrValueArray, rule.defaultValue);
 
             if (isResetToInitialValue || isResetToDefaultValue) {
                 this.#rawValues.delete(rule.id);
             } else {
-                this.#rawValues.set(rule.id, transformedFilterValue);
+                this.#rawValues.set(rule.id, valueOrValueArray);
             }
             this.#deps.touch({
-                source: EVENT_SOURCE.FILTERS,
+                source: "filter",
                 event: EVENTS.SET_FILTER,
-                current: transformedFilterValue,
+                current: valueOrValueArray,
                 initial: previousValue,
                 rule,
             });
         });
     }
 
-    get rules() {
-        return this.#deps.getRuleBook().rules.filter(isFilterRuleDefinitionWithHydratedOptions);
-    }
-
     get activeRules() {
-        return this.rules.filter((rule) => makeFilterHandler(rule).isActive(this.#rawValues.get(rule.id)));
+        const allRules = this.#deps.getRuleBook().rules.filter;
+        return Object.values(allRules).filter((rule) => makeFilterHandler(rule).has(this.#rawValues.get(rule.id)));
     }
 
-    get touchedRules() {
-        return this.rules.filter((rule) => {
-            return this.#rawValues.has(rule.id);
-        });
+    getRule<FValue>(identifier: FilterIdentifier<FValue>) {
+        return findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
     }
 
-    get(identifier: FilterRuleIdentifier) {
-        const rule = this.getRule(identifier);
+    hasRule<FValue>(identifier: FilterIdentifier<FValue>) {
+        const ruleId = typeof identifier === "string" ? identifier : identifier.id;
+        return this.#deps.getRuleBook().rules.filter[ruleId] !== undefined;
+    }
+
+    get<FValue>(identifier: FilterIdentifier<FValue>) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
         return makeFilterHandler(rule).parse(value);
     }
 
-    has(identifier: FilterRuleIdentifier, optionValue?: any): boolean {
-        const rule = this.getRule(identifier);
+    has<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        return makeFilterHandler(rule).has(value, optionValue);
+        return makeFilterHandler(rule).has(value, optionOrValue);
     }
 
-    getRule(identifier: FilterRuleIdentifier) {
-        const rule = this.#deps.getRuleBook().getRule(identifier);
-        if (!isFilterRuleDefinitionWithHydratedOptions(rule)) {
-            throw new FinderError(ERRORS.WRONG_RULE_TYPE_FOR_MIXIN, { rule });
-        }
-        return rule;
+    add<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue: FValue | StableFilterOption<FValue>) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
+        const value = this.#rawValues.get(rule.id);
+        this.set(rule, makeFilterHandler(rule).add(value, optionOrValue));
     }
 
-    add<FValue>(identifier: FilterRuleIdentifier<FValue>, optionValue?: FValue | FilterOption<FValue>): void {
-        const rule = this.getRule(identifier);
+    delete<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        this.set(rule, makeFilterHandler(rule).add(value, optionValue));
+        this.set(rule, makeFilterHandler(rule).delete(value, optionOrValue));
     }
 
-    delete<FValue>(identifier: FilterRuleIdentifier<FValue>, optionValue?: FValue | FilterOption<FValue>): void {
-        const rule = this.getRule(identifier);
+    toggle<FValue>(identifier: FilterIdentifier<FValue>, optionOrValue?: FValue | StableFilterOption<FValue>) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         const value = this.#rawValues.get(rule.id);
-        this.set(rule, makeFilterHandler(rule).delete(value, optionValue));
-    }
-
-    toggle<FValue>(identifier: FilterRuleIdentifier<FValue>, optionValue?: FValue | FilterOption<FValue>): void {
-        const rule = this.getRule(identifier);
-        const value = this.#rawValues.get(rule.id);
-        this.set(rule, makeFilterHandler(rule).toggle(value, optionValue, !!rule.required));
+        this.set(rule, makeFilterHandler(rule).toggle(value, optionOrValue, !!rule.required));
     }
 
     reset() {
         const previousValues = this.values;
         this.#rawValues.clear();
         this.#deps.touch({
-            source: EVENT_SOURCE.FILTERS,
+            source: "filter",
             event: EVENTS.RESET_FILTERS,
             current: this.values,
             initial: previousValues,
         });
-    }
-
-    isRuleActive(identifier: FilterRuleIdentifier) {
-        const rule = this.getRule(identifier);
-        const value = this.#rawValues.get(rule.id);
-        return makeFilterHandler(rule).isActive(value);
     }
 
     test(options: FilterTestOptions) {
@@ -156,7 +148,8 @@ class FiltersMixin {
 
         // Additive tests use the current Finder state.
         if (options.isAdditive) {
-            const rules = uniqBy([...this.rules, ...options.rules], "id");
+            const allRules = Object.values(this.#deps.getRuleBook().rules.filter);
+            const rules = uniqBy([...allRules, ...options.rules], "id");
             const values = { ...this.values, ...options.values };
             return this.#deps.testItems({ filters: { rules, values } }, true);
         }
@@ -164,7 +157,7 @@ class FiltersMixin {
     }
 
     testRule({ rule: identifier, value, ...options }: FilterTestRuleOptions) {
-        const rule = this.getRule(identifier);
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
         return this.test({
             rules: [rule],
             values: { [rule.id]: value },
@@ -172,23 +165,23 @@ class FiltersMixin {
         });
     }
 
-    testRuleOptions(identifier: FilterRuleIdentifier, isAdditive?: boolean) {
+    testRuleOptions(identifier: FilterIdentifier, isAdditive?: boolean) {
         // If no data is available, we cannot perform any tests.
         if (this.#deps.isLoading()) {
             return new Map();
         }
 
-        const rule = this.getRule(identifier);
+        const rule = findOrFail(this.#deps.getRuleBook().rules.filter, identifier);
 
         if (rule.boolean) {
-            const resultMap = new Map<FilterOption | boolean, any[]>();
+            const resultMap = new Map<boolean, any[]>();
             resultMap.set(true, this.testRule({ rule, value: true }));
             resultMap.set(false, this.testRule({ rule, value: false }));
             return resultMap;
         }
 
         if (Array.isArray(rule.options)) {
-            const resultMap = new Map<FilterOption | boolean, any[]>();
+            const resultMap = new Map<any, any[]>();
             rule.options.forEach((option) => {
                 let transformedOptionValue;
 
@@ -198,19 +191,27 @@ class FiltersMixin {
                     transformedOptionValue = option.value;
                 }
 
-                resultMap.set(option, this.testRule({ rule: rule, value: transformedOptionValue, isAdditive }));
+                resultMap.set(
+                    option.value,
+                    this.testRule({
+                        rule: rule,
+                        value: transformedOptionValue,
+                        isAdditive,
+                    }),
+                );
             });
             return resultMap;
         }
 
         // if the filter is not a boolean and doesn't have defined options, there's nothing to test.
-        throw new FinderError(ERRORS.TESTING_OPTIONS_ON_RULE_WITH_NO_OPTIONS, rule);
+        throw new FinderError(ERROR_LOCALE.TESTING_OPTIONS_ON_RULE_WITH_NO_OPTIONS, rule);
     }
 
     // return all filter values with default options and type casts applied.
     get values() {
-        return this.rules.reduce<Record<string, any>>((acc, rule) => {
-            acc[rule.id] = this.get(rule);
+        return Object.values(this.#deps.getRuleBook().rules.filter).reduce<Record<string, any>>((acc, rule) => {
+            const value = this.#rawValues.get(rule.id);
+            acc[rule.id] = makeFilterHandler(rule).parse(value);
             return acc;
         }, {});
     }
@@ -221,7 +222,7 @@ class FiltersMixin {
 
     serialize(): SerializedFiltersMixin {
         return {
-            rules: this.rules,
+            rules: Object.values(this.#deps.getRuleBook().rules.filter),
             values: this.values,
         };
     }
@@ -230,18 +231,17 @@ class FiltersMixin {
         return {
             values: this.values,
             raw: this.raw,
+            rules: this.#deps.getRuleBook().rules.filter,
             activeRules: this.activeRules,
-            touchedRules: this.touchedRules,
-            rules: this.rules,
-            isActive: this.isRuleActive.bind(this),
             get: this.get.bind(this),
             add: this.add.bind(this),
             has: this.has.bind(this),
-            getRule: this.getRule.bind(this),
             toggle: this.toggle.bind(this),
             set: this.set.bind(this),
             delete: this.delete.bind(this),
             reset: this.reset.bind(this),
+            getRule: this.getRule.bind(this),
+            hasRule: this.hasRule.bind(this),
             test: this.test.bind(this),
             testRule: this.testRule.bind(this),
             testRuleOptions: this.testRuleOptions.bind(this),
@@ -249,17 +249,11 @@ class FiltersMixin {
     }
 
     static process<FItem>(options: SerializedFiltersMixin, items: FItem[], context: any) {
-        const activeRules = options.rules.filter((rule) => {
-            return isFilterRuleDefinitionWithHydratedOptions(rule) && makeFilterHandler(rule).isActive(options.values[rule.id]);
-        });
+        const activeRules = options.rules.filter((rule) => makeFilterHandler(rule).has(options.values[rule.id]));
         if (activeRules.length === 0) {
             return items;
         }
-        return items.filter((item) => {
-            return activeRules.every(
-                (rule) => isFilterRuleDefinitionWithHydratedOptions(rule) && makeFilterHandler(rule).isMatch(item, options.values[rule.id], context),
-            );
-        });
+        return items.filter((item) => activeRules.every((rule) => makeFilterHandler(rule).isMatch(item, options.values[rule.id], context)));
     }
 }
 

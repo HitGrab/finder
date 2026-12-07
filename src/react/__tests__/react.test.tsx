@@ -17,7 +17,7 @@ describe("toJSON", () => {
     test("Shows loading state", () => {
         render(
             <Finder items={[]} rules={[]} isLoading={true}>
-                <Finder.Content items={errorElement} groups={errorElement} loading={successElement} noMatches={errorElement} empty={errorElement} />
+                <Finder.Outlet items={errorElement} groups={errorElement} loading={successElement} noMatches={errorElement} empty={errorElement} />
             </Finder>,
         );
 
@@ -31,7 +31,7 @@ describe("toJSON", () => {
     test("Shows item state", () => {
         render(
             <Finder items={objectItems} rules={[]}>
-                <Finder.Content items={successElement} groups={errorElement} loading={errorElement} noMatches={errorElement} empty={errorElement} />
+                <Finder.Outlet items={successElement} groups={errorElement} loading={errorElement} noMatches={errorElement} empty={errorElement} />
             </Finder>,
         );
 
@@ -45,7 +45,7 @@ describe("toJSON", () => {
     test("Shows groups state", () => {
         render(
             <Finder items={[]} rules={[]} requireGroup={true}>
-                <Finder.Content items={errorElement} groups={successElement} loading={errorElement} noMatches={errorElement} empty={successElement} />
+                <Finder.Outlet items={errorElement} groups={successElement} loading={errorElement} noMatches={errorElement} empty={successElement} />
             </Finder>,
         );
 
@@ -59,7 +59,7 @@ describe("toJSON", () => {
     test("Shows empty state", () => {
         render(
             <Finder items={[]} rules={[]}>
-                <Finder.Content items={successElement} groups={errorElement} loading={errorElement} noMatches={errorElement} empty={successElement} />
+                <Finder.Outlet items={successElement} groups={errorElement} loading={errorElement} noMatches={errorElement} empty={successElement} />
             </Finder>,
         );
 
@@ -74,7 +74,7 @@ describe("toJSON", () => {
         const rules = [searchRule<MockObjectItem>({ searchFn: (item) => item.name })];
         render(
             <Finder items={objectItems} rules={rules} initialSearchTerm="not_found">
-                <Finder.Content items={errorElement} groups={errorElement} loading={errorElement} noMatches={successElement} empty={errorElement} />
+                <Finder.Outlet items={errorElement} groups={errorElement} loading={errorElement} noMatches={successElement} empty={errorElement} />
             </Finder>,
         );
 

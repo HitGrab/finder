@@ -1,9 +1,9 @@
-# Finder.Content
+# Finder.Outlet
 
 FinderContent accepts a set of renderProps, and will determine the most appropriate state to display. Only a single state can be active at a time.
 
 ```ts
-<Finder.Content
+<Finder.Outlet
 
     // Displayed while Finder's isLoading property is true.
     loading={

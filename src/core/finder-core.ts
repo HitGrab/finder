@@ -1,6 +1,6 @@
 import { FinderImplementation } from "./finder-implementation";
 import { FinderConstructorOptions, SnapshotSerializedMixins } from "./types/core-types";
-import { RuleDefinition, RuleEffect } from "./types/rule-types";
+import { RuleDefinition, RuleDictionary, RuleEffect } from "./types/rule-types";
 
 /**
  * This thin wrapper around FinderCoreImplementation defines the mixin interfaces and hides private methods.
@@ -22,18 +22,6 @@ class FinderCore<FItem = any, FContext = any> {
         return this.#finder.context;
     }
 
-    get isReady() {
-        return this.#finder.isReady;
-    }
-
-    get isEmpty() {
-        return this.#finder.isEmpty;
-    }
-
-    get hasMatches() {
-        return this.#finder.hasMatches;
-    }
-
     get isLoading() {
         return this.#finder.isLoading;
     }
@@ -42,8 +30,8 @@ class FinderCore<FItem = any, FContext = any> {
         return this.#finder.disabled;
     }
 
-    get state() {
-        return this.#finder.state;
+    get status() {
+        return this.#finder.status;
     }
 
     get updatedAt() {
@@ -81,8 +69,15 @@ class FinderCore<FItem = any, FContext = any> {
         return this.#finder.pagination.api;
     }
 
-    get ruleBook() {
-        return this.#finder.ruleBook.api;
+    get rules() {
+        return this.#finder.ruleBook.rules;
+    }
+
+    getRule<T extends RuleDefinition>(identifier: string | RuleDefinition) {
+        return this.#finder.ruleBook.get<T>(identifier);
+    }
+    hasRule(identifier: string | RuleDefinition) {
+        return this.#finder.ruleBook.has(identifier);
     }
 
     /**
@@ -101,7 +96,7 @@ class FinderCore<FItem = any, FContext = any> {
         return this.#finder.setIsDisabled(value);
     }
 
-    setRules(definitions?: RuleDefinition<FItem>[]) {
+    setRules(definitions?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>) {
         return this.#finder.setRules(definitions);
     }
 
@@ -119,11 +114,6 @@ class FinderCore<FItem = any, FContext = any> {
 
     test(mixins: SnapshotSerializedMixins, isAdditive = false) {
         return this.#finder.testItems(mixins, isAdditive);
-    }
-
-    // @deprecated use finder.rulebook instead.
-    getRule<T extends RuleDefinition<FItem>>(identifier: string | RuleDefinition<FItem>) {
-        return this.#finder.getRule(identifier) as T | undefined;
     }
 
     toJSON() {

@@ -1,4 +1,4 @@
-import { Finder, FinderContentProps, useFinder } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, useFinder } from "@hitgrab/finder";
 
 import { useState, useCallback } from "react";
 import { ruleset } from "./apartment-listing-ruleset";
@@ -33,7 +33,7 @@ export function ApartmentListingExample() {
                     </div>
                     <div className="col col--9">
                         <div className="listingContainer">
-                            <Finder.Content
+                            <Finder.Outlet
                                 // Displayed while Finder's isLoading property is true.
                                 loading={"Loading..."}
                                 // Finder received an empty items array.
@@ -51,7 +51,7 @@ export function ApartmentListingExample() {
     );
 }
 
-function ItemListing({ items }: FinderContentProps<ApartmentListing>["items"]) {
+function ItemListing({ items }: FinderOutletProps<ApartmentListing>["items"]) {
     return items.map((listing) => {
         return (
             <div className="listing" key={listing.id}>
@@ -105,7 +105,7 @@ interface BooleanFilterControlProps {
 }
 function BooleanFilterControl({ ruleId }: BooleanFilterControlProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const isChecked = finder.filters.has(rule);
     return (
         <label>
@@ -120,7 +120,7 @@ interface SingleValueControlProps {
 }
 function SingleValueControl({ ruleId }: SingleValueControlProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     const ruleValue = finder.filters.get(rule);
     const options = rule.options ?? [];
     const composedOptions = rule.required ? options : [{ value: undefined, label: "All" }, ...options];
@@ -150,7 +150,7 @@ interface MultipleFilterControlProps {
 }
 function MultipleFilterControl({ ruleId }: MultipleFilterControlProps) {
     const finder = useFinder();
-    const rule = finder.filters.getRule(ruleId);
+    const rule = finder.filters.rules[ruleId];
     return (
         <ul>
             {rule.options?.map((option) => {
@@ -172,7 +172,7 @@ function RadioSortBy() {
     const finder = useFinder();
     return (
         <ul>
-            {finder.sortBy.rules.map((rule) => {
+            {Object.values(finder.sortBy.rules).map((rule) => {
                 const isChecked = finder.sortBy.activeRule === rule;
                 return (
                     <li key={rule.id}>

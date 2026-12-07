@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 export function PriceFilterControls() {
     const finder = useFinder();
-    const rule = finder.filters.getRule("price_between");
+    const rule = finder.rules.filter.price_between;
     const [min, setMin] = useState<number | undefined>(undefined);
     const [max, setMax] = useState<number | undefined>(undefined);
 
@@ -41,8 +41,8 @@ export function PriceFilterControls() {
                 {rule.options?.map((option) => {
                     return (
                         <label onChange={() => finder.filters.toggle(rule, option)} key={option.value}>
-                            <input type="checkbox" value={option.value} checked={finder.filters.has(rule, option)} readOnly={true} /> {option.label}
-                            <span>{optionMatches.get(option)?.length}</span>
+                            <input type="checkbox" value={option.value} checked={finder.filters.has(rule, option.value)} readOnly={true} /> {option.label}
+                            <span>{optionMatches.get(option.value)?.length}</span>
                         </label>
                     );
                 })}

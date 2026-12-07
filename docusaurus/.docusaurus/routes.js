@@ -3,21 +3,56 @@ import ComponentCreator from '@docusaurus/ComponentCreator';
 
 export default [
   {
+    path: '/finder/__docusaurus/debug',
+    component: ComponentCreator('/finder/__docusaurus/debug', '801'),
+    exact: true
+  },
+  {
+    path: '/finder/__docusaurus/debug/config',
+    component: ComponentCreator('/finder/__docusaurus/debug/config', 'b66'),
+    exact: true
+  },
+  {
+    path: '/finder/__docusaurus/debug/content',
+    component: ComponentCreator('/finder/__docusaurus/debug/content', '8b3'),
+    exact: true
+  },
+  {
+    path: '/finder/__docusaurus/debug/globalData',
+    component: ComponentCreator('/finder/__docusaurus/debug/globalData', '3bb'),
+    exact: true
+  },
+  {
+    path: '/finder/__docusaurus/debug/metadata',
+    component: ComponentCreator('/finder/__docusaurus/debug/metadata', '18d'),
+    exact: true
+  },
+  {
+    path: '/finder/__docusaurus/debug/registry',
+    component: ComponentCreator('/finder/__docusaurus/debug/registry', '007'),
+    exact: true
+  },
+  {
+    path: '/finder/__docusaurus/debug/routes',
+    component: ComponentCreator('/finder/__docusaurus/debug/routes', '4d0'),
+    exact: true
+  },
+  {
     path: '/finder/markdown-page',
     component: ComponentCreator('/finder/markdown-page', 'c0b'),
     exact: true
   },
   {
     path: '/finder/',
-    component: ComponentCreator('/finder/', '8a7'),
+    component: ComponentCreator('/finder/', 'b7d'),
     routes: [
       {
         path: '/finder/',
-        component: ComponentCreator('/finder/', '3e7'),
+        component: ComponentCreator('/finder/', '13a'),
         routes: [
           {
             path: '/finder/',
-            component: ComponentCreator('/finder/', 'eee'),
+            component: ComponentCreator('/finder/', 'dfb'),
             routes: [
               {
                 path: '/finder/Core Concepts',
@@ -128,8 +163,8 @@ export default [
                 sidebar: "tutorialSidebar"
               },
               {
-                path: '/finder/reference/react-components/finder-content',
-                component: ComponentCreator('/finder/reference/react-components/finder-content', 'c11'),
+                path: '/finder/reference/react-components/finder-outlet',
+                component: ComponentCreator('/finder/reference/react-components/finder-outlet', '499'),
                 exact: true,
                 sidebar: "tutorialSidebar"
               },
@@ -158,24 +193,6 @@ export default [
                 sidebar: "tutorialSidebar"
               },
               {
-                path: '/finder/reference/rules/effects/',
-                component: ComponentCreator('/finder/reference/rules/effects/', '85c'),
-                exact: true,
-                sidebar: "tutorialSidebar"
-              },
-              {
-                path: '/finder/reference/rules/effects/rule-effects',
-                component: ComponentCreator('/finder/reference/rules/effects/rule-effects', 'e15'),
-                exact: true,
-                sidebar: "tutorialSidebar"
-              },
-              {
-                path: '/finder/reference/rules/effects/search-effects',
-                component: ComponentCreator('/finder/reference/rules/effects/search-effects', '3db'),
-                exact: true,
-                sidebar: "tutorialSidebar"
-              },
-              {
                 path: '/finder/reference/rules/filter-rule',
                 component: ComponentCreator('/finder/reference/rules/filter-rule', '66d'),
                 exact: true,
@@ -184,6 +201,12 @@ export default [
               {
                 path: '/finder/reference/rules/group-by-rule',
                 component: ComponentCreator('/finder/reference/rules/group-by-rule', '98c'),
+                exact: true,
+                sidebar: "tutorialSidebar"
+              },
+              {
+                path: '/finder/reference/rules/rule-effects',
+                component: ComponentCreator('/finder/reference/rules/rule-effects', 'f31'),
                 exact: true,
                 sidebar: "tutorialSidebar"
               },

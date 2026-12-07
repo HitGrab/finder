@@ -1,9 +1,11 @@
 import { range } from "lodash";
-import { filterRule, finderRuleset, transformFilterToMultiple } from "../utils/rule-type-guards";
+import { filterRule, transformFilterToMultiple } from "../utils/rule-type-guards";
 import { objectItems, apple, orange, banana } from "./test-constants";
 import { MockObjectItem } from "./test-types";
 import { FinderCore } from "../finder-core";
-import { WARNINGS } from "../core-constants";
+import { HydratedFilterRuleDefinition } from "../types/rule-types";
+import { WARNING_LOCALE } from "../errors/warning-locale";
+import { finderRuleset } from "../rules/dictionary";
 
 describe("Filters", () => {
     test("Boolean filter", () => {
@@ -15,19 +17,16 @@ describe("Filters", () => {
         const finder = new FinderCore(objectItems, { rules: [booleanFilter] });
 
         // rule has no value while inactive
-        expect(finder.filters.isActive(booleanFilter)).toBe(false);
         expect(finder.filters.has(booleanFilter)).toBe(false);
         expect(finder.filters.get(booleanFilter)).toBe(false);
 
         finder.filters.toggle(booleanFilter);
 
-        expect(finder.filters.isActive(booleanFilter)).toBe(true);
         expect(finder.filters.has(booleanFilter)).toBe(true);
         expect(finder.filters.get(booleanFilter)).toBe(true);
 
         finder.filters.delete(booleanFilter);
 
-        expect(finder.filters.isActive(booleanFilter)).toBe(false);
         expect(finder.filters.has(booleanFilter)).toBe(false);
         expect(finder.filters.get(booleanFilter)).toBe(false);
 
@@ -72,13 +71,11 @@ describe("Filters", () => {
         const finder = new FinderCore(objectItems, { rules: [rule] });
 
         // rule has no value while inactive
-        expect(finder.filters.isActive(rule)).toBe(false);
         expect(finder.filters.has(rule)).toBe(false);
         expect(finder.filters.get(rule)).toEqual([]);
 
         finder.filters.set(rule, [5]);
 
-        expect(finder.filters.isActive(rule)).toBe(true);
         expect(finder.filters.has(rule)).toBe(true);
         expect(finder.filters.get(rule)).toEqual([5]);
 
@@ -95,11 +92,11 @@ describe("Filters", () => {
 
         expect(finder.filters.get(rule)).toEqual([5]);
 
-        const mysteryRule = finder.filters.getRule(rule);
-        finder.filters.toggle(rule, optionThree);
-        finder.filters.add(mysteryRule.id, optionThree);
-        finder.filters.add(mysteryRule, optionThree);
-        finder.filters.toggle(mysteryRule, optionThree);
+        const mysteryRule = finder.getRule<HydratedFilterRuleDefinition>(rule);
+        finder.filters.toggle(rule, optionThree.value);
+        finder.filters.add(rule, optionThree.value);
+        finder.filters.add(mysteryRule, optionThree.value);
+        finder.filters.toggle(mysteryRule, optionThree.value);
 
         // Finder will complain if an invalid set value is passed
         expect(() => {
@@ -126,19 +123,16 @@ describe("Filters", () => {
         const finder = new FinderCore(objectItems, { rules: [rule] });
 
         // rule has no value while inactive
-        expect(finder.filters.isActive(rule)).toBe(false);
         expect(finder.filters.has(rule)).toBe(false);
         expect(finder.filters.get(rule)).toBe(undefined);
 
         finder.filters.set(rule, 5);
 
-        expect(finder.filters.isActive(rule)).toBe(true);
         expect(finder.filters.has(rule)).toBe(true);
         expect(finder.filters.get(rule)).toEqual(5);
 
         finder.filters.delete(rule);
 
-        expect(finder.filters.isActive(rule)).toBe(false);
         expect(finder.filters.has(rule)).toBe(false);
         expect(finder.filters.get(rule)).toBe(undefined);
 
@@ -186,7 +180,7 @@ describe("Filters", () => {
                 filterFn: (item, value) => item.price === value,
             });
             const finder = new FinderCore(objectItems, { rules: [rule], initialFilters: { price: 5 } });
-            expect(finder.filters.isActive(rule)).toBe(true);
+            expect(finder.filters.has(rule)).toBe(true);
             expect(finder.filters.get(rule)).toBe(5);
         });
 
@@ -202,9 +196,9 @@ describe("Filters", () => {
             });
             const finder = new FinderCore(objectItems, { rules: [singleValueRule, booleanRule], initialFilters: { price: 5 } });
 
-            expect(finder.filters.isActive(booleanRule)).toBe(false);
+            expect(finder.filters.has(booleanRule)).toBe(false);
             finder.filters.toggle(booleanRule);
-            expect(finder.filters.isActive(booleanRule)).toBe(true);
+            expect(finder.filters.has(booleanRule)).toBe(true);
         });
 
         test("ToggleOption", () => {
@@ -235,13 +229,13 @@ describe("Filters", () => {
             finder.filters.toggle(rule, 5);
             expect(finder.filters.get(rule)).toEqual([3, 5]);
             expect(finder.filters.has(rule, 3)).toBe(true);
-            expect(finder.filters.has(rule, optionThree)).toBe(true);
+            expect(finder.filters.has(rule, optionThree.value)).toBe(true);
 
             finder.filters.toggle(rule, 3);
             finder.filters.toggle(rule, 5);
             expect(finder.filters.get(rule)).toEqual([]);
             expect(finder.filters.has(rule, 3)).toBe(false);
-            expect(finder.filters.has(rule, optionThree)).toBe(false);
+            expect(finder.filters.has(rule, optionThree.value)).toBe(false);
         });
     });
 
@@ -260,7 +254,7 @@ describe("Filters", () => {
                 },
             });
             const finder = new FinderCore(objectItems, { rules: [rule] });
-            const hydratedRule = finder.filters.getRule(rule);
+            const hydratedRule = finder.getRule<HydratedFilterRuleDefinition>(rule);
             expect(hydratedRule.options?.length).toBe(1000);
         });
 
@@ -283,7 +277,7 @@ describe("Filters", () => {
             });
 
             const finder = new FinderCore(objectItems, { rules: [rule] });
-            const hydratedRule = finder.filters.getRule(rule);
+            const hydratedRule = finder.getRule<HydratedFilterRuleDefinition>(rule);
             expect(hydratedRule.options?.length).toBe(2);
         });
 
@@ -720,29 +714,37 @@ describe("Filters", () => {
         });
 
         test("Rule options can evaluate their matches.", () => {
-            const optionOne = {
-                value: 1,
-                label: "One",
-            };
-            const optionTwo = {
-                value: 3,
-                label: "Three",
-            };
-            const optionThree = {
-                value: 10,
-                label: "Ten",
-            };
-
             const filter = filterRule<MockObjectItem, number>({
                 id: "price_is_below",
                 filterFn: (item, value) => item.price <= value,
-                options: [optionOne, optionTwo, optionThree],
+                options: [
+                    {
+                        value: 1,
+                    },
+                    {
+                        value: 3,
+                    },
+                    {
+                        value: 10,
+                    },
+                ],
             });
+
             const multipleFilter = filterRule<MockObjectItem, number>({
                 id: "price_is_below",
                 filterFn: (item, value) => value === item.price,
                 multiple: true,
-                options: () => [optionOne, optionTwo, optionThree],
+                options: () => [
+                    {
+                        value: 1,
+                    },
+                    {
+                        value: 3,
+                    },
+                    {
+                        value: 10,
+                    },
+                ],
             });
             const booleanFilter = filterRule<MockObjectItem>({
                 id: "expires_in_five_days",
@@ -754,15 +756,15 @@ describe("Filters", () => {
 
             // test a filter without setting the state
             const testResult = finder.filters.testRuleOptions(filter);
-            expect(testResult.get(optionOne)?.length).toBe(1);
-            expect(testResult.get(optionTwo)?.length).toBe(2);
-            expect(testResult.get(optionThree)?.length).toBe(3);
+            expect(testResult.get(1)?.length).toBe(1);
+            expect(testResult.get(3)?.length).toBe(2);
+            expect(testResult.get(10)?.length).toBe(3);
 
             // test multiple filter
             const multipleTestResult = finder.filters.testRuleOptions(multipleFilter);
-            expect(multipleTestResult.get(optionOne)?.length).toBe(1);
-            expect(multipleTestResult.get(optionTwo)?.length).toBe(2);
-            expect(multipleTestResult.get(optionThree)?.length).toBe(3);
+            expect(multipleTestResult.get(1)?.length).toBe(1);
+            expect(multipleTestResult.get(3)?.length).toBe(2);
+            expect(multipleTestResult.get(10)?.length).toBe(3);
 
             // test boolean filter
             const booleanTestResult = finder.filters.testRuleOptions(booleanFilter);
@@ -774,43 +776,6 @@ describe("Filters", () => {
         });
     });
 
-    describe("Touched rules", () => {
-        test("Rules are marked as touched", () => {
-            const firstRuleDefinition = filterRule({
-                id: "price_is_below",
-                filterFn: (item: MockObjectItem, value: number) => item.price <= value,
-                defaultValue: 5,
-            });
-            const secondRuleDefinition = filterRule({
-                id: "has_seeds",
-                filterFn: (item: MockObjectItem) => item.name === "Apple",
-                boolean: true,
-            });
-
-            const finder = new FinderCore(objectItems, { rules: [firstRuleDefinition, secondRuleDefinition] });
-
-            // the definitions and hydrated rule are distinct objects
-            const firstHydratedRule = finder.filters.getRule(firstRuleDefinition);
-            const secondHydratedRule = finder.filters.getRule(secondRuleDefinition);
-
-            // starts empty
-            expect(finder.filters.touchedRules).toEqual([]);
-
-            // appears in the touched object once a value has been set
-            finder.filters.toggle(secondRuleDefinition);
-            expect(finder.filters.touchedRules).toContain(secondHydratedRule);
-
-            // once toggled a second time, the rule reverts to the default value and is no longer considered touched
-            finder.filters.toggle(secondRuleDefinition);
-            expect(finder.filters.touchedRules).not.toContain(secondHydratedRule);
-
-            finder.filters.set(firstRuleDefinition, 6);
-            expect(finder.filters.touchedRules).toContain(firstHydratedRule);
-            finder.filters.set(firstRuleDefinition, firstRuleDefinition.defaultValue);
-            expect(finder.filters.touchedRules).not.toContain(firstHydratedRule);
-        });
-    });
-
     test("Ignores invalid initialValues", () => {
         const rules = finderRuleset([]);
 
@@ -818,7 +783,7 @@ describe("Filters", () => {
 
         new FinderCore(objectItems, { rules, initialFilters: { not_a_real_rule: 5 } });
 
-        expect(consoleMock).toHaveBeenLastCalledWith(WARNINGS.INITIAL_RULE_NOT_FOUND, { rule: "not_a_real_rule" });
+        expect(consoleMock).toHaveBeenLastCalledWith(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { rule: "not_a_real_rule" });
         consoleMock.mockReset();
     });
 });

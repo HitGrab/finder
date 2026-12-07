@@ -1,17 +1,15 @@
 import { orderBy } from "lodash";
-import { GroupByRuleDefinition } from "./types/rule-types";
+import { GroupByRuleDefinition, RuleIdentifier } from "./types/rule-types";
 import { FinderResultGroup, MixinInjectedDependencies, SerializedGroupByMixin, SortDirection } from "./types/core-types";
-import { ERRORS, EVENT_SOURCE, EVENTS, WARNINGS } from "./core-constants";
-import { FinderError } from "./finder-error";
-import { isGroupByRuleDefinition } from "./utils/rule-utils";
+import { findOrFail } from "./utils/rule-utils";
+import { WARNING_LOCALE } from "./errors/warning-locale";
+import { EVENTS } from "./events/event-constants";
 
 interface InitialValues {
     initialGroupBy: string | undefined;
     initialGroupBySortDirection?: SortDirection;
     requireGroup: boolean;
 }
-
-type GroupByRuleIdentifier = string | GroupByRuleDefinition;
 
 class GroupByMixin<FItem> {
     #groupBy;
@@ -25,31 +23,19 @@ class GroupByMixin<FItem> {
     constructor({ initialGroupBy, initialGroupBySortDirection, requireGroup }: InitialValues, deps: MixinInjectedDependencies<FItem>) {
         this.#deps = deps;
         if (initialGroupBy) {
-            const isValidRule = this.#deps.getRuleBook().hasRule(initialGroupBy);
-            if (isValidRule) {
-                this.#groupBy = this.getRule(initialGroupBy);
+            const rule = this.#deps.getRuleBook().rules.groupBy?.[initialGroupBy];
+            if (rule) {
+                this.#groupBy = rule;
             } else {
-                console.warn(WARNINGS.INITIAL_RULE_NOT_FOUND, { initialGroupBy });
+                console.warn(WARNING_LOCALE.INITIAL_RULE_NOT_FOUND, { initialGroupBy });
             }
         }
         this.#groupBySortDirection = initialGroupBySortDirection;
         this.requireGroup = requireGroup;
     }
 
-    getRule(identifier: GroupByRuleIdentifier) {
-        const rule = this.#deps.getRuleBook().getRule(identifier);
-        if (isGroupByRuleDefinition(rule) === false) {
-            throw new FinderError(ERRORS.WRONG_RULE_TYPE_FOR_MIXIN, { rule });
-        }
-        return rule;
-    }
-
-    get rules() {
-        return this.#deps.getRuleBook().rules.filter(isGroupByRuleDefinition);
-    }
-
     get activeRule() {
-        const defaultRule = this.requireGroup ? this.rules.at(0) : undefined;
+        const defaultRule = this.requireGroup ? Object.values(this.#deps.getRuleBook().rules.groupBy).at(0) : undefined;
         return this.#groupBy ?? defaultRule;
     }
 
@@ -61,7 +47,7 @@ class GroupByMixin<FItem> {
         return this.#groupBySortDirection ?? this.activeRule?.defaultGroupSortDirection;
     }
 
-    set(identifier?: GroupByRuleIdentifier) {
+    set(identifier?: RuleIdentifier) {
         if (this.#deps.isDisabled()) {
             return;
         }
@@ -74,7 +60,7 @@ class GroupByMixin<FItem> {
             rule = undefined;
         }
         if (isBlankString === false && identifier !== undefined) {
-            rule = this.getRule(identifier);
+            rule = findOrFail(this.#deps.getRuleBook().rules.groupBy, identifier);
         }
 
         // early exit if nothing changed
@@ -86,7 +72,7 @@ class GroupByMixin<FItem> {
         this.#groupBySortDirection = undefined;
 
         this.#deps.touch({
-            source: EVENT_SOURCE.GROUP_BY,
+            source: "groupBy",
             event: EVENTS.SET_GROUP_BY,
             current: rule?.id,
             initial: previousRule?.id,
@@ -99,7 +85,7 @@ class GroupByMixin<FItem> {
         this.#groupBySortDirection = direction;
 
         this.#deps.touch({
-            source: EVENT_SOURCE.GROUP_BY,
+            source: "groupBy",
             event: EVENTS.SET_GROUP_SORT_BY_DIRECTION,
             current: direction,
             initial: previousValue,
@@ -107,13 +93,17 @@ class GroupByMixin<FItem> {
         });
     }
 
-    toggle(identifier: GroupByRuleIdentifier) {
-        const rule = this.getRule(identifier);
+    toggle(identifier: RuleIdentifier) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.groupBy, identifier);
         if (this.activeRule === rule) {
             this.set(undefined);
             return;
         }
         this.set(rule);
+    }
+
+    isRuleActive(identifier: RuleIdentifier) {
+        return this.activeRule === findOrFail(this.#deps.getRuleBook().rules.groupBy, identifier);
     }
 
     reset() {
@@ -134,9 +124,9 @@ class GroupByMixin<FItem> {
 
     get api() {
         return {
+            rules: this.#deps.getRuleBook().rules.groupBy,
             activeRule: this.activeRule,
             requireGroup: this.requireGroup,
-            rules: this.rules,
             groupBySortDirection: this.groupBySortDirection,
             set: this.set.bind(this),
             toggle: this.toggle.bind(this),
@@ -147,8 +137,8 @@ class GroupByMixin<FItem> {
         };
     }
 
-    test(identifier: GroupByRuleIdentifier, groupBySortDirection?: SortDirection, isAdditive = false) {
-        const rule = this.getRule(identifier);
+    test(identifier: RuleIdentifier, groupBySortDirection?: SortDirection, isAdditive = false) {
+        const rule = findOrFail(this.#deps.getRuleBook().rules.groupBy, identifier);
         return this.#deps.testGroups({ groupBy: { rule, groupBySortDirection } }, isAdditive);
     }
 

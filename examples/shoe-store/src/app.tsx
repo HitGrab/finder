@@ -1,4 +1,4 @@
-import { Finder, FinderContentProps } from "@hitgrab/finder";
+import { Finder, FinderOutletProps } from "@hitgrab/finder";
 import "./global.css";
 import { range } from "lodash";
 import { ShoeCard, ShoeCardSkeleton } from "./components/shoe-card";
@@ -71,7 +71,7 @@ function App() {
                         </div>
                     </header>
                     <section className="shoeList">
-                        <Finder.Content
+                        <Finder.Outlet
                             loading={range(0, 12).map((index) => (
                                 <ShoeCardSkeleton key={index} />
                             ))}
@@ -88,7 +88,7 @@ function App() {
     );
 }
 
-function Items({ items }: FinderContentProps<Shoe>["items"]) {
+function Items({ items }: FinderOutletProps<Shoe>["items"]) {
     return items.map((item) => {
         return <ShoeCard item={item} key={item.sku} />;
     });

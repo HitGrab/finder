@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-const GALLERY = Object.values(import.meta.glob("/assets/*.{png,jpg,jpeg,PNG,JPEG}", { eager: true, as: "url" }));
+const GALLERY: string[] = Object.values(import.meta.glob("/assets/*.{png,jpg,jpeg,PNG,JPEG}", { import: "default", eager: true, query: "?url" }));
 const NUM_ITEMS = 60;
 
 import { random, range, startCase } from "lodash";

@@ -1,18 +1,21 @@
 import { FinderCore } from "./finder-core";
 import { DebounceCallbackRegistry } from "./debounce-callback-registry";
-import { EventEmitter } from "./event-emitter";
 import { Tester } from "./tester";
-import { FinderConstructorOptions, MixinInjectedDependencies, SnapshotSerializedMixins, EventCallback } from "./types/core-types";
+import { FinderConstructorOptions, MixinInjectedDependencies, SnapshotSerializedMixins, EventCallback, FinderStatus } from "./types/core-types";
 import { FinderEventName, FinderTouchEvent, FinderInitEvent, FinderChangeEvent, FinderFirstUserInteractionEvent, FinderReadyEvent } from "./types/event-types";
-import { RuleDefinition, RuleEffect } from "./types/rule-types";
-import { RuleBook } from "./rule-book/rule-book";
+import { RuleDefinition, RuleDictionary, RuleEffect } from "./types/rule-types";
 import { isEqual } from "lodash";
-import { EVENT_SOURCE, EVENTS } from "./core-constants";
+import { STATUS } from "./core-constants";
 import { FiltersMixin } from "./filters-mixin";
 import { GroupByMixin } from "./group-by-mixin";
 import { PaginationMixin } from "./pagination-mixin";
 import { SearchMixin } from "./search-mixin";
 import { SortByMixin } from "./sort-by-mixin";
+import { EventEmitter } from "./event-emitter";
+import { RuleBook } from "./rules/rule-book";
+import { EffectBook } from "./events/effect-book";
+import { EVENTS } from "./events/event-constants";
+import { finderRuleset } from "./rules/dictionary";
 
 export class FinderImplementation<FItem, FContext = any> {
     #items: FItem[] | null | undefined;
@@ -44,6 +47,7 @@ export class FinderImplementation<FItem, FContext = any> {
     context: FContext;
 
     ruleBook: RuleBook<FItem, FContext>;
+    effectBook: EffectBook<FItem, FContext>;
 
     // return the public API for this Finder instance
     getPublicInterfaceFn;
@@ -88,14 +92,17 @@ export class FinderImplementation<FItem, FContext = any> {
         this.#ignoreGroupByRulesWhileSearchRuleIsActive = !!ignoreGroupByRulesWhileSearchRuleIsActive;
         this.resetPaginationOn = resetPaginationOn;
 
-        this.ruleBook = new RuleBook({ rules, effects });
-        this.ruleBook.hydrateDefinitions(items ?? [], context as FContext);
+        this.ruleBook = new RuleBook(rules);
+        this.ruleBook.hydrate(items ?? [], context as FContext);
+
+        this.effectBook = new EffectBook(effects);
+        this.effectBook.hydrate(items ?? [], context as FContext);
 
         const debouncerFn = DebounceCallbackRegistry();
         // to maintain a single source of truth, the parent class jealously guards it's state and doles it out to the various mixins.
         const mixinDeps: MixinInjectedDependencies<FItem> = {
             getItems: () => this.items,
-            getRuleBook: () => this.ruleBook.rules,
+            getRuleBook: () => this.ruleBook,
             isLoading: () => this.isLoading,
             isDisabled: () => this.disabled,
             testItems: (serializedMixins: SnapshotSerializedMixins, isAdditive?: boolean) => this.testItems(serializedMixins, isAdditive),
@@ -130,7 +137,7 @@ export class FinderImplementation<FItem, FContext = any> {
 
     initEvents() {
         const initPayload: FinderInitEvent = {
-            source: EVENT_SOURCE.CORE,
+            source: "core",
             event: EVENTS.INIT,
             timestamp: Date.now(),
             instance: this.getPublicInterfaceFn(),
@@ -139,7 +146,7 @@ export class FinderImplementation<FItem, FContext = any> {
 
         if (this.isReady) {
             const payload: FinderReadyEvent = {
-                source: EVENT_SOURCE.CORE,
+                source: "core",
                 event: EVENTS.READY,
                 timestamp: Date.now(),
                 instance: this.getPublicInterfaceFn(),
@@ -177,7 +184,7 @@ export class FinderImplementation<FItem, FContext = any> {
         // trigger any effects that may be affected by the change to this rule
         this.#eventEmitter.silently(() => {
             if (touchEvent.rule) {
-                this.ruleBook.onChange(touchEvent.rule, this.getPublicInterfaceFn());
+                this.effectBook.onChange(touchEvent.rule, this.getPublicInterfaceFn());
             }
         });
     }
@@ -206,7 +213,7 @@ export class FinderImplementation<FItem, FContext = any> {
             this.#hasEmittedFirstUserInteraction = true;
 
             const payload: FinderFirstUserInteractionEvent = {
-                source: EVENT_SOURCE.CORE,
+                source: "core",
                 event: EVENTS.FIRST_USER_INTERACTION,
                 timestamp: Date.now(),
                 instance: this.getPublicInterfaceFn(),
@@ -220,7 +227,6 @@ export class FinderImplementation<FItem, FContext = any> {
         if (this.isReady === false) {
             this.isReady = true;
             this.#eventEmitter.emit(EVENTS.READY, {
-                source: EVENT_SOURCE.CORE,
                 event: EVENTS.READY,
                 timestamp: Date.now(),
             });
@@ -280,10 +286,6 @@ export class FinderImplementation<FItem, FContext = any> {
         return serializedMixins;
     }
 
-    get isEmpty() {
-        return this.isLoading === false && this.items.length === 0;
-    }
-
     get hasMatches() {
         const hasItemMatches = Array.isArray(this.matches.items) && this.matches.items.length > 0;
         const hasGroupMatches = Array.isArray(this.matches.groups) && this.matches.groups.length > 0;
@@ -300,37 +302,43 @@ export class FinderImplementation<FItem, FContext = any> {
     }
 
     getRule(identifier: string | RuleDefinition<FItem>) {
-        return this.ruleBook.rules.getRule(identifier);
+        return this.ruleBook.get(identifier);
     }
 
-    get state() {
+    get status(): FinderStatus {
         if (this.isLoading) {
-            return "loading";
+            return STATUS.LOADING;
         }
-        if (this.isEmpty) {
-            return "empty";
+
+        if (this.items.length === 0) {
+            return STATUS.EMPTY;
         }
 
         const ignoreGroupByRule = this.#ignoreGroupByRulesWhileSearchRuleIsActive && this.search.hasSearchRule && this.search.hasSearchTerm;
         const hasGroupByRule = this.groupBy.activeRule !== undefined && ignoreGroupByRule === false;
 
         if (hasGroupByRule && Array.isArray(this.matches.groups) && this.matches.groups.length > 0) {
-            return "groups";
+            return STATUS.GROUPS;
         }
 
         if (hasGroupByRule === false && Array.isArray(this.matches.items) && this.matches.items.length > 0) {
-            return "items";
+            return STATUS.ITEMS;
         }
 
-        return "noMatches";
+        return STATUS.NO_MATCHES;
     }
 
     setItems(items: FItem[] | null | undefined) {
         if (isEqual(items, this.#items) === false) {
             const previousValue = this.#items;
             this.#items = items;
-            this.ruleBook.hydrateDefinitions(this.items, this.context);
-            this.#systemTouch({ source: EVENT_SOURCE.CORE, event: EVENTS.SET_ITEMS, current: items, initial: previousValue });
+            this.ruleBook.hydrate(this.items, this.context);
+            this.#systemTouch({
+                source: "core",
+                event: EVENTS.SET_ITEMS,
+                current: items,
+                initial: previousValue,
+            });
         }
     }
 
@@ -338,7 +346,12 @@ export class FinderImplementation<FItem, FContext = any> {
         if (!!value !== this.isLoading) {
             const previousValue = this.isLoading;
             this.isLoading = !!value;
-            this.#systemTouch({ source: EVENT_SOURCE.CORE, event: EVENTS.SET_IS_LOADING, current: !!value, initial: previousValue });
+            this.#systemTouch({
+                source: "core",
+                event: EVENTS.SET_IS_LOADING,
+                current: !!value,
+                initial: previousValue,
+            });
             if (this.isLoading === false) {
                 this.#emitReady();
             }
@@ -349,21 +362,27 @@ export class FinderImplementation<FItem, FContext = any> {
         if (!!value !== this.disabled) {
             const previousValue = this.disabled;
             this.disabled = !!value;
-            this.#systemTouch({ source: EVENT_SOURCE.CORE, event: EVENTS.SET_IS_DISABLED, current: !!value, initial: previousValue });
+            this.#systemTouch({
+                source: "core",
+                event: EVENTS.SET_IS_DISABLED,
+                current: !!value,
+                initial: previousValue,
+            });
         }
     }
 
-    setRules(definitions?: RuleDefinition<FItem, FContext>[]) {
-        if (definitions !== undefined && isEqual(definitions, this.ruleBook.rules.definitions) === false) {
-            this.ruleBook.rules.setRules(definitions);
-            this.ruleBook.rules.hydrateDefinitions(this.items, this.context);
+    setRules(definitions?: RuleDefinition<FItem, FContext>[] | Partial<RuleDictionary<FItem, FContext>>) {
+        const dictionary = finderRuleset(definitions);
+        if (isEqual(dictionary, this.ruleBook.getReferenceDictionary()) === false) {
+            this.ruleBook.set(dictionary);
+            this.ruleBook.hydrate(this.items, this.context);
         }
     }
 
     setEffects(effects?: RuleEffect<FItem, FContext>[]) {
-        if (effects !== undefined && isEqual(effects, this.ruleBook.effects.effects) === false) {
-            this.ruleBook.effects.setEffects(effects);
-            this.ruleBook.effects.hydrateDefinitions(this.items, this.context);
+        if (effects !== undefined && isEqual(effects, this.effectBook.effects) === false) {
+            this.effectBook.setEffects(effects);
+            this.effectBook.hydrate(this.items, this.context);
         }
     }
 
@@ -375,8 +394,13 @@ export class FinderImplementation<FItem, FContext = any> {
         const previousValue = this.context;
         if (isEqual(context, previousValue) === false) {
             this.context = context;
-            this.ruleBook.hydrateDefinitions(this.items, this.context);
-            this.#systemTouch({ source: EVENT_SOURCE.CORE, event: EVENTS.SET_CONTEXT, current: context, initial: previousValue });
+            this.ruleBook.hydrate(this.items, this.context);
+            this.#systemTouch({
+                source: "core",
+                event: EVENTS.SET_CONTEXT,
+                current: context,
+                initial: previousValue,
+            });
         }
     }
 

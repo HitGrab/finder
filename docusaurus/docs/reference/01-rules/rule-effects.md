@@ -1,6 +1,6 @@
-# Rule Effects
+# Effects
 
-ruleEffects are triggered when certain rules are changed. It allows you to couple rules to each other wihout adding complex onChange events.
+Effects let you trigger callbacks when certain rules change. While you could also use an onChange event to recreate the same functionality, effects can be invaluable tools for complex forms with connected rules.
 
 :::info[Use cases]
 

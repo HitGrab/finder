@@ -1,5 +1,5 @@
 import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
-import { Finder, FinderContentProps, searchRule, useFinder } from "@hitgrab/finder";
+import { Finder, FinderOutletProps, searchRule, useFinder } from "@hitgrab/finder";
 import { Shoe } from "./search-example-types";
 import { generateItems } from "./search-example-data";
 import { useCallback, useState } from "react";
@@ -26,7 +26,7 @@ export function SearchExampleWithIcons() {
                 </div>
                 <div className="scrollable">
                     <div className="scrollable__content">
-                        <Finder.Content items={SearchExampleItemsWithIcons} noMatches="No matches found" />
+                        <Finder.Outlet items={SearchExampleItemsWithIcons} noMatches="No matches found" />
                     </div>
                 </div>
                 <div className="card__footer">
@@ -37,7 +37,7 @@ export function SearchExampleWithIcons() {
     );
 }
 
-function SearchExampleItemsWithIcons({ items }: FinderContentProps<Shoe>["items"]) {
+function SearchExampleItemsWithIcons({ items }: FinderOutletProps<Shoe>["items"]) {
     const { withBaseUrl } = useBaseUrlUtils();
     return (
         <div className="assetTable">
